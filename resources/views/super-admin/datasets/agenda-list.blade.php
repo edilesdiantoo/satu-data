@@ -71,6 +71,43 @@
                                                         @elseif ($item->status == 'APPROVED')
                                                             <span class="badge badge-success">Terverifikasi</span>
                                                         @endif
+
+                                                        @php
+                                                            $rilisSudahUpload = $item->agendas->where('status', 1);
+                                                            $jmlPending = $rilisSudahUpload
+                                                                ->whereIn('status_verifikasi', ['PENDING', null])
+                                                                ->count();
+                                                            $jmlApproved = $rilisSudahUpload
+                                                                ->where('status_verifikasi', 'APPROVED')
+                                                                ->count();
+                                                            $jmlRevisi = $rilisSudahUpload
+                                                                ->where('status_verifikasi', 'REPAIR')
+                                                                ->count();
+                                                            $jmlDitolak = $rilisSudahUpload
+                                                                ->where('status_verifikasi', 'REJECTED')
+                                                                ->count();
+                                                        @endphp
+
+                                                        @if ($rilisSudahUpload->count() > 0)
+                                                            <div class="mt-1" style="font-size: 11px; line-height: 1.4;">
+                                                                @if ($jmlApproved > 0)
+                                                                    <div class="text-success font-weight-bold">
+                                                                        {{ $jmlApproved }} Rilis Terverifikasi</div>
+                                                                @endif
+                                                                @if ($jmlPending > 0)
+                                                                    <div class="text-primary">{{ $jmlPending }} Rilis
+                                                                        Menunggu Verifikasi</div>
+                                                                @endif
+                                                                @if ($jmlRevisi > 0)
+                                                                    <div class="text-warning font-weight-bold">
+                                                                        {{ $jmlRevisi }} Rilis Perlu Perbaikan</div>
+                                                                @endif
+                                                                @if ($jmlDitolak > 0)
+                                                                    <div class="text-danger font-weight-bold">
+                                                                        {{ $jmlDitolak }} Rilis Ditolak</div>
+                                                                @endif
+                                                            </div>
+                                                        @endif
                                                     </td>
                                                     <td>{{ $item->jumlah_unduhan }}</td>
                                                     <td>{{ $item->created_at->format('d M Y H:i') }}</td>
@@ -117,7 +154,7 @@
         </section>
         @foreach ($datasets as $item)
             <div class="modal fade" id="modalList{{ $item->id }}" tabindex="-1" role="dialog" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">Detail: {{ $item->judul }}</h5>
@@ -180,17 +217,48 @@
                                                             {{ $agendaBulanIni->tanggal }}</div>
                                                         <hr class="my-1">
 
-                                                        @if ($agendaBulanIni->status == 1)
-                                                            <a href="{{ route('datasets.edit', [$item->id, 'read_only' => 1]) }}"
-                                                                class="btn btn-sm btn-success p-0 px-1"
-                                                                style="font-size: 10px;">View</a>
-                                                        @else
-                                                            <a href="{{ route('agenda-rilis', ['id' => $item->id, 'agenda_id' => $agendaBulanIni->id, 'read_only' => 1]) }}"
-                                                                class="btn btn-sm btn-warning p-0 px-1"
-                                                                style="font-size: 10px;">
-                                                                rilis
-                                                            </a>
-                                                        @endif
+                                                        <div class="d-flex flex-column align-items-center"
+                                                            style="gap: 3px;">
+                                                            @if ($agendaBulanIni->status == 1)
+                                                                @php $verif = $agendaBulanIni->status_verifikasi ?? 'PENDING'; @endphp
+                                                                @if ($verif == 'APPROVED')
+                                                                    <span class="badge badge-success p-0 px-1 w-100"
+                                                                        style="font-size: 9px;">Terverifikasi</span>
+                                                                @elseif ($verif == 'REPAIR')
+                                                                    <span class="badge badge-warning p-0 px-1 w-100"
+                                                                        style="font-size: 9px;">Perbaikan</span>
+                                                                @elseif ($verif == 'REJECTED')
+                                                                    <span class="badge badge-danger p-0 px-1 w-100"
+                                                                        style="font-size: 9px;">Ditolak</span>
+                                                                @else
+                                                                    <span class="badge badge-secondary p-0 px-1 w-100"
+                                                                        style="font-size: 9px;">Proses</span>
+                                                                @endif
+
+                                                                <a href="{{ route('datasets.agenda-detail', $agendaBulanIni->id) }}"
+                                                                    class="btn btn-sm btn-success p-0 px-1 w-100"
+                                                                    style="font-size: 10px;">View</a>
+
+                                                                <a href="{{ route('datasets.agenda-detail', ['agenda_id' => $agendaBulanIni->id, 'mode' => 'edit']) }}"
+                                                                    class="btn btn-sm btn-info p-0 px-1 w-100"
+                                                                    style="font-size: 10px;">Edit</a>
+
+                                                                <form
+                                                                    action="{{ route('datasets.agenda-reset', $agendaBulanIni->id) }}"
+                                                                    method="POST" class="w-100 m-0"
+                                                                    onsubmit="return confirm('Hapus data rilis bulan {{ $namaBulan }}? Jadwal tetap tersimpan.')">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit"
+                                                                        class="btn btn-sm btn-danger p-0 px-1 w-100"
+                                                                        style="font-size: 10px;">Hapus</button>
+                                                                </form>
+                                                            @else
+                                                                <a href="{{ route('agenda-rilis', ['id' => $item->id, 'agenda_id' => $agendaBulanIni->id]) }}"
+                                                                    class="btn btn-sm btn-warning p-0 px-1 w-100"
+                                                                    style="font-size: 10px;">Rilis</a>
+                                                            @endif
+                                                        </div>
                                                     @else
                                                         <span class="text-muted">-</span>
                                                     @endif

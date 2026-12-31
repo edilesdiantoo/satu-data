@@ -262,12 +262,15 @@
                                         href="{{ route('datasets.index') }}">Data Sektoral</a></li>
 
                                 <li class="{{ Route::is('datasets.agendaList') ? 'active' : '' }}"><a
-                                        class="nav-link" href="{{ route('datasets.agendaList') }}">Agenda List
-                                        Update</a>
+                                        class="nav-link" href="{{ route('datasets.agendaList') }}">Rencana Terbit</a>
                                 </li>
 
-                                <li class="@if (Route::is('datasets-api.*')) active @endif"><a class="nav-link"
-                                        href="{{ route('datasets-api.index') }}">API Data Sektoral</a></li>
+                                <li class="{{ request()->routeIs('kelola-api.*') ? 'active' : '' }}">
+                                    <a class="nav-link" href="{{ route('kelola-api.index') }}">API Dataset</a>
+                                </li>
+
+                                {{-- <li class="@if (Route::is('datasets-api.*')) active @endif"><a class="nav-link"
+                                        href="{{ route('datasets-api.index') }}">API Data Sektoral</a></li> --}}
 
                                 <li class="@if (Route::is('bps.*')) active @endif"><a class="nav-link"
                                         href="{{ route('bps.index') }}">Data Dasar</a></li>

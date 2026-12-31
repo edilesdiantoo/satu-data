@@ -7,6 +7,7 @@ define('STDIN', fopen('php://stdin', 'r'));
 
 use App\Http\Controllers\Admin\AktivitasController;
 use App\Http\Controllers\Controller;
+use App\Models\AgendaDataset;
 use App\Models\Datasets;
 use App\Models\Opd;
 use App\Models\Sektor;
@@ -72,6 +73,7 @@ class OpdDatasetsController extends Controller
         if (count($request->nama_kolom) !== count(array_unique($request->nama_kolom))) {
             return redirect()->back()->with('toast_error', 'Nama Kolom Tidak Boleh Sama !');
         }
+
         $request->validate([
             'judul' => 'required|max:255',
             'nama_opd' => 'required|max:255',
@@ -93,36 +95,46 @@ class OpdDatasetsController extends Controller
             'satuan_datasets' => 'required|max:255',
             'frekuensi_datasets' => 'required|max:255',
             'dimensi_datasets' => 'required|max:255',
+
+            // Validasi jadwal rilis (opsional / nullable)
+            'tgl_jan' => 'nullable|integer|min:1|max:31',
+            'tgl_feb' => 'nullable|integer|min:1|max:29',
+            'tgl_mar' => 'nullable|integer|min:1|max:31',
+            'tgl_apr' => 'nullable|integer|min:1|max:30',
+            'tgl_mei' => 'nullable|integer|min:1|max:31',
+            'tgl_jun' => 'nullable|integer|min:1|max:30',
+            'tgl_jul' => 'nullable|integer|min:1|max:31',
+            'tgl_agu' => 'nullable|integer|min:1|max:31',
+            'tgl_sep' => 'nullable|integer|min:1|max:30',
+            'tgl_okt' => 'nullable|integer|min:1|max:31',
+            'tgl_nov' => 'nullable|integer|min:1|max:30',
+            'tgl_des' => 'nullable|integer|min:1|max:31',
         ]);
+
         if ($request->sifat_datasets == 'DIBAGIKAN') {
             $request->validate([
                 'id_instansi' => 'required',
-
             ]);
         }
+
         $tags = explode(',', $request->tags);
         $judul = Str::slug($request->judul);
-        $explode_judul = (explode('-', $judul));
+        $explode_judul = explode('-', $judul);
         $hash = Str::random(5);
-        $db_name = $explode_judul[0].'_'.$explode_judul[1].'_'.$explode_judul[2].'_'.$hash;
-        $db_name = strtolower($db_name);
-        $tables = DB::select('SHOW TABLES');
-        foreach ($tables as $p) {
-            if ($p->Tables_in_jdac === $db_name) {
-                $data = true;
-            } else {
-                $data = false;
-            }
-        }
-        if ($data == true) {
+        $prefix = implode('_', array_slice($explode_judul, 0, 3));
+        $db_name = strtolower($prefix.'_'.$hash);
+
+        if (Schema::hasTable($db_name)) {
             return redirect()->back()->with('toast_error', 'Nama Database Sudah dipakai harap ganti nama DB Datasets !');
         }
+
         $request->nama_kolom = str_replace(' ', '_', $request->nama_kolom);
         $request->nama_kolom = array_map('strtolower', $request->nama_kolom);
         $newtableschema = [
             'tablename' => $db_name,
             'colnames' => $request->nama_kolom,
         ];
+
         Schema::create($newtableschema['tablename'], function ($table) use ($newtableschema) {
             $table->increments('id')->unique(); // primary key
             foreach ($newtableschema['colnames'] as $col) {
@@ -155,6 +167,7 @@ class OpdDatasetsController extends Controller
         } else {
             return redirect()->back()->with('toast_error', 'Terdapat Kesalahan ! Harap Periksa Nama DB Anda atau Ganti !');
         }
+
         DB::table('tbl_metadata')->insert([
             'id_datasets' => $datasets->id,
             'pengukuran_datasets' => $request->pengukuran_datasets,
@@ -169,6 +182,7 @@ class OpdDatasetsController extends Controller
             'frekuensi_datasets' => $request->frekuensi_datasets,
             'dimensi_datasets' => $request->dimensi_datasets,
         ]);
+
         if ($request->sifat_datasets == 'DIBAGIKAN') {
             $instansi = json_encode($request->id_instansi);
             DB::table('tbl_datasets_private')->insert([
@@ -176,6 +190,53 @@ class OpdDatasetsController extends Controller
                 'id_instansi' => $instansi,
             ]);
         }
+
+        // --- DI DALAM METHOD store() (bagian simpan rencana terbit) ---
+        $tahun_rilis = $request->tahun_datasets;
+        $bulan_map = [
+            'tgl_jan' => 'Januari',
+            'tgl_feb' => 'Februari',
+            'tgl_mar' => 'Maret',
+            'tgl_apr' => 'April',
+            'tgl_mei' => 'Mei',
+            'tgl_jun' => 'Juni',
+            'tgl_jul' => 'Juli',
+            'tgl_agu' => 'Agustus',
+            'tgl_sep' => 'September',
+            'tgl_okt' => 'Oktober',
+            'tgl_nov' => 'November',
+            'tgl_des' => 'Desember',
+        ];
+
+        $data_to_insert = [];
+        $isDataPertama = true; // Bulan paling awal yang diisi menjadi data pertama
+
+        foreach ($bulan_map as $field_input => $nama_bulan) {
+            $hari = $request->$field_input;
+
+            if (! empty($hari)) {
+                $data_to_insert[] = [
+                    'datasets_id' => $datasets->id,
+                    'judul_rilis' => $isDataPertama ? $request->judul : null,
+                    'deskripsi' => $isDataPertama ? $request->deskripsi : null,
+                    'metadata' => $isDataPertama ? $filename : null,
+                    'db_datasets' => $isDataPertama ? $db_name : null,
+                    'tanggal' => (int) $hari,
+                    'bulan' => $nama_bulan,
+                    'tahun' => $tahun_rilis,
+                    'status' => $isDataPertama ? '1' : '0',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+
+                $isDataPertama = false;
+            }
+        }
+
+        if (! empty($data_to_insert)) {
+            AgendaDataset::insert($data_to_insert);
+        }
+
         (new AktivitasController)->store(Auth::user()->id, 'Menambahkan Datasets dengan Nama '.$request->judul, 'D1', Auth::user()->role);
 
         return redirect()->route('opddatasets.index')->with('success', 'Berhasil Menambahkan Data Baru !');
@@ -184,13 +245,26 @@ class OpdDatasetsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        $datasets = Datasets::find($id);
-        $table = Schema::getColumnListing($datasets->db_datasets);
+        $datasets = Datasets::findOrFail($id);
+        $agenda = null;
         $nama_table = $datasets->db_datasets;
 
-        return view('opd.datasets.show', compact('table', 'datasets', 'nama_table'));
+        // Jika dibuka dari tombol View pada Rencana Terbit (?agenda_id=...)
+        if ($request->filled('agenda_id')) {
+            $agenda = AgendaDataset::where('id', $request->agenda_id)
+                ->where('datasets_id', $datasets->id)
+                ->firstOrFail();
+
+            if (! empty($agenda->db_datasets)) {
+                $nama_table = $agenda->db_datasets;
+            }
+        }
+
+        $table = Schema::getColumnListing($nama_table);
+
+        return view('opd.datasets.show', compact('table', 'datasets', 'nama_table', 'agenda'));
     }
 
     public function tambah_kolom(Request $request, $id)

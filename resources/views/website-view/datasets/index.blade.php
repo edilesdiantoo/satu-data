@@ -2,253 +2,1278 @@
 @section('title', 'Statistik Sektoral')
 @section('main')
     <style>
-        .img-fluid {
+        /* =========================================================
+               BREADCRUMB & BASE
+               ========================================================= */
+        .breadcrumbs {
+            padding: 14px 0 !important;
+            min-height: auto !important;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .breadcrumbs h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 0 !important;
+        }
+
+        .breadcrumbs ol {
+            font-size: 12.5px;
+            margin-bottom: 0 !important;
+        }
+
+        .ds-page-wrapper {
+            background:
+                radial-gradient(circle at 92% 4%, rgba(26, 66, 169, 0.045) 0%, transparent 38%),
+                radial-gradient(circle at 8% 18%, rgba(245, 158, 11, 0.04) 0%, transparent 32%),
+                var(--jdac-bg-soft, #f6f8fc);
+            padding: 32px 0 72px;
+            min-height: 70vh;
+        }
+
+        /* =========================================================
+               EDITORIAL MASTHEAD & SEARCH
+               ========================================================= */
+        .ds-masthead {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 22px;
+            padding: 30px 32px;
+            margin-bottom: 28px;
+            overflow: hidden;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.03),
+                0 12px 32px -18px rgba(7, 25, 82, 0.14);
+        }
+
+        .ds-masthead::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #071952 0%, #1a42a9 62%, #f59e0b 100%);
+        }
+
+        .ds-masthead::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 240px;
+            height: 100%;
+            background-image: radial-gradient(rgba(26, 66, 169, 0.09) 1px, transparent 1px);
+            background-size: 16px 16px;
+            mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.7), transparent);
+            -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.7), transparent);
+            pointer-events: none;
+        }
+
+        .ds-masthead-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .ds-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            color: var(--jdac-blue, #1a42a9);
+            margin-bottom: 10px;
+        }
+
+        .ds-eyebrow::before {
+            content: "";
+            width: 22px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--jdac-gold, #f59e0b);
+        }
+
+        .ds-page-title {
+            font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 6px;
+            line-height: 1.25;
+        }
+
+        .ds-count-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--jdac-navy, #071952);
+            background: #eef4ff;
+            border: 1px solid #dbe6ff;
+            padding: 4px 12px;
+            border-radius: 50px;
+            margin-left: 8px;
+            vertical-align: middle;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ds-page-subtitle {
+            color: var(--jdac-muted, #475569);
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 540px;
+            margin-bottom: 0;
+        }
+
+        .ds-search-group {
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 50px;
+            padding: 5px 6px 5px 18px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .ds-search-group:focus-within {
+            border-color: var(--jdac-blue, #1a42a9);
+            box-shadow: 0 0 0 4px rgba(26, 66, 169, 0.1);
+            background: #ffffff;
+        }
+
+        .ds-search-group input {
+            border: none;
+            background: transparent;
+            box-shadow: none !important;
+            font-size: 14px;
+            color: var(--jdac-text, #0f172a);
+            padding: 9px 10px;
+        }
+
+        .ds-search-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        .ds-search-btn {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .ds-search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(26, 66, 169, 0.28);
+            color: #ffffff;
+        }
+
+        /* Chip Filter Aktif */
+        .active-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px 4px 12px;
+            border-radius: 50px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--jdac-navy, #071952);
+            font-weight: 600;
+            text-decoration: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .filter-chip:hover {
+            border-color: #dc2626;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .filter-chip-reset {
+            color: #dc2626;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 4px 8px;
+        }
+
+        .filter-chip-reset:hover {
+            text-decoration: underline;
+            color: #991b1b;
+        }
+
+        /* =========================================================
+               SIDEBAR FILTER SEKTOR (Sticky & Quick Search)
+               ========================================================= */
+        .filter-sidebar {
+            position: sticky;
+            top: 92px;
+        }
+
+        .filter-card {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.03),
+                0 10px 26px -18px rgba(7, 25, 82, 0.14);
+        }
+
+        .filter-card-header {
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .filter-card-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--jdac-navy, #071952);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .filter-card-title i {
+            color: var(--jdac-gold, #f59e0b);
+        }
+
+        .filter-mobile-toggle {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 12px;
+        }
+
+        .filter-card-body {
+            padding: 14px 14px 16px;
+        }
+
+        .sektor-quick-search {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .sektor-quick-search i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 12.5px;
+            pointer-events: none;
+        }
+
+        .sektor-quick-search input {
+            width: 100%;
+            padding: 7px 12px 7px 32px;
+            font-size: 12.5px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: var(--jdac-text, #0f172a);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .sektor-quick-search input:focus {
+            outline: none;
+            border-color: var(--jdac-blue, #1a42a9);
+            background: #ffffff;
+        }
+
+        .filter-sektor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-height: 440px;
+            overflow-y: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .filter-sektor-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .filter-sektor-list::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .filter-sektor-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #334155;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            margin: 0;
+        }
+
+        .filter-sektor-item:hover {
+            background-color: #f1f5f9;
+            color: var(--jdac-navy, #071952);
+        }
+
+        .filter-sektor-item.active {
+            background: linear-gradient(90deg, #eef4ff 0%, #f5f8ff 100%);
+            border-color: #cfe0ff;
+            color: var(--jdac-blue, #1a42a9);
+            font-weight: 700;
+        }
+
+        .filter-sektor-item input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .filter-sektor-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .filter-sektor-item.active .filter-sektor-dot {
+            background: var(--jdac-gold, #f59e0b);
+            transform: scale(1.25);
+        }
+
+        .filter-sektor-name {
+            flex: 1;
+            line-height: 1.35;
+        }
+
+        .filter-sektor-check {
+            font-size: 14px;
+            color: var(--jdac-blue, #1a42a9);
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .filter-sektor-item.active .filter-sektor-check {
+            opacity: 1;
+        }
+
+        .filter-empty-note {
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+            padding: 16px 8px;
+            display: none;
+        }
+
+        /* =========================================================
+               TOOLBAR RINGKASAN & URUTKAN
+               ========================================================= */
+        .ds-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 14px;
+            padding: 11px 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+        }
+
+        .toolbar-info {
+            font-size: 13px;
+            color: #475569;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .toolbar-info strong {
+            color: var(--jdac-navy, #071952);
+        }
+
+        .toolbar-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toolbar-select-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .toolbar-select-wrap select {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--jdac-navy, #071952);
+            border-radius: 10px;
+            border-color: #cbd5e1;
+            padding: 5px 28px 5px 10px;
+            background-color: #f8fafc;
+            cursor: pointer;
+        }
+
+        .toolbar-select-wrap select:focus {
+            border-color: var(--jdac-blue, #1a42a9);
+            box-shadow: 0 0 0 3px rgba(26, 66, 169, 0.1);
+            background-color: #ffffff;
+        }
+
+        /* =========================================================
+               KARTU DATASET STATISTIK SEKTORAL (Horizontal Catalog)
+               ========================================================= */
+        .ds-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ds-card {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 18px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            overflow: hidden;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.03),
+                0 8px 22px -18px rgba(7, 25, 82, 0.16);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .ds-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #1a42a9 0%, #f59e0b 100%);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.24s ease;
+        }
+
+        .ds-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: 0 14px 28px -18px rgba(7, 25, 82, 0.22);
+        }
+
+        .ds-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .ds-icon-box {
+            width: 66px;
+            height: 66px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef4ff 100%);
+            border: 1px solid #dbe6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .ds-card:hover .ds-icon-box {
+            background: #eef4ff;
+            border-color: #bfdbfe;
+            transform: scale(1.04);
+        }
+
+        .ds-icon-box img {
             max-width: 100%;
+            max-height: 100%;
+            width: auto;
             height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .ds-icon-fallback {
+            font-size: 1.75rem;
+            color: var(--jdac-blue, #1a42a9);
+        }
+
+        .ds-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ds-badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .ds-sektor-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
+            background: #eef4ff;
+            color: var(--jdac-blue, #1a42a9);
+        }
+
+        .ds-sektor-badge::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--jdac-blue, #1a42a9);
+        }
+
+        .ds-year-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
+            background: #fef3c7;
+            color: #92400e;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ds-card-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15.5px;
+            font-weight: 700;
+            line-height: 1.42;
+            letter-spacing: -0.01em;
+            color: var(--jdac-navy, #071952);
+            margin: 0 0 9px 0;
+            word-break: break-word;
+            text-wrap: pretty;
+        }
+
+        .ds-card-title a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .ds-card-title a:hover {
+            color: var(--jdac-blue, #1a42a9);
+        }
+
+        .ds-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            font-size: 12.5px;
+            color: #475569;
+        }
+
+        .ds-meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ds-meta-item i.icon-gold {
+            color: #d97706;
+        }
+
+        .ds-meta-item i.icon-muted {
+            color: #94a3b8;
+        }
+
+        /* Kolom Kanan: Statistik & Tombol Detail */
+        .ds-stats-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            padding-left: 18px;
+            border-left: 1px solid #eef2f6;
+            flex-shrink: 0;
+            min-width: 162px;
+        }
+
+        .ds-metrics-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ds-metric-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .ds-metric-download {
+            background: #eef4ff;
+            color: var(--jdac-blue, #1a42a9);
+        }
+
+        .ds-metric-view {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .ds-detail-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--jdac-blue, #1a42a9);
+            background: #ffffff;
+            border: 1px solid #dbe6ff;
+            border-radius: 50px;
+            padding: 5px 14px;
+            text-decoration: none;
+            transition: all 0.18s ease;
+        }
+
+        .ds-detail-btn i {
+            transition: transform 0.18s ease;
+        }
+
+        .ds-card:hover .ds-detail-btn {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            border-color: #071952;
+            color: #ffffff;
+        }
+
+        .ds-card:hover .ds-detail-btn i {
+            transform: translateX(3px);
+        }
+
+        /* =========================================================
+               EMPTY STATE & PAGINATION (Selaras Halaman Lain)
+               ========================================================= */
+        .empty-state-card {
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 20px;
+            padding: 56px 24px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 20px;
+            background: var(--jdac-blue-light, #eef4ff);
+            color: var(--jdac-blue, #1a42a9);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            margin-bottom: 16px;
+        }
+
+        .ds-pagination-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .ds-pagination-info {
+            font-size: 13px;
+            color: #64748b;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ds-pagination-info strong {
+            color: var(--jdac-navy, #071952);
+        }
+
+        .ds-pagination p.small.text-muted,
+        .ds-pagination .d-none.d-sm-flex>div:first-child {
+            display: none !important;
+        }
+
+        .ds-pagination nav,
+        .ds-pagination .d-none.d-sm-flex {
+            justify-content: flex-end !important;
+            width: auto !important;
+        }
+
+        .ds-pagination .pagination {
+            gap: 6px;
+            margin-bottom: 0;
+        }
+
+        .ds-pagination .page-link {
+            border-radius: 10px !important;
+            border: 1px solid #e2e8f0;
+            color: var(--jdac-navy, #071952);
+            font-size: 13.5px;
+            font-weight: 600;
+            min-width: 38px;
+            height: 38px;
+            padding: 0 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: all 0.15s ease;
+        }
+
+        .ds-pagination .page-link:hover {
+            background: var(--jdac-blue-light, #eef4ff);
+            border-color: #bfdbfe;
+            color: var(--jdac-blue, #1a42a9);
+        }
+
+        .ds-pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            border-color: #071952;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(26, 66, 169, 0.25);
+        }
+
+        .ds-pagination .page-item.disabled .page-link {
+            color: #94a3b8;
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        /* =========================================================
+               RESPONSIVE TABLET & MOBILE
+               ========================================================= */
+        @media (max-width: 991.98px) {
+            .filter-sidebar {
+                position: static;
+            }
+
+            .filter-sektor-list {
+                max-height: 260px;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .ds-card {
+                flex-wrap: wrap;
+                padding: 16px;
+                gap: 14px;
+            }
+
+            .ds-icon-box {
+                width: 54px;
+                height: 54px;
+                border-radius: 12px;
+                padding: 8px;
+            }
+
+            .ds-stats-col {
+                width: 100%;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding-left: 0;
+                padding-top: 12px;
+                border-left: none;
+                border-top: 1px solid #f1f5f9;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .ds-page-wrapper {
+                padding: 20px 0 48px;
+            }
+
+            .ds-masthead {
+                padding: 22px 18px;
+                border-radius: 18px;
+                margin-bottom: 20px;
+            }
+
+            .ds-masthead::after {
+                display: none;
+            }
+
+            .ds-count-pill {
+                margin-left: 0;
+                margin-top: 8px;
+            }
+
+            .ds-search-group {
+                border-radius: 14px;
+                padding: 8px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .ds-search-group .bi-search {
+                display: none;
+            }
+
+            .ds-search-group input {
+                padding: 6px 8px;
+            }
+
+            .ds-search-btn {
+                width: 100%;
+                justify-content: center;
+                border-radius: 10px;
+            }
+
+            .ds-toolbar {
+                padding: 12px;
+            }
+
+            .toolbar-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .ds-card-title {
+                font-size: 14px;
+            }
+
+            .ds-meta-row {
+                gap: 10px;
+                font-size: 12px;
+            }
+
+            .ds-pagination-bar {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                gap: 12px;
+            }
         }
     </style>
+
+    @php
+        $resolvedSektorMap = isset($sektorMap)
+            ? collect($sektorMap)
+            : collect($sektor ?? [])->pluck('nama_sektor', 'id');
+
+        $selectedJudul = request('judul');
+        $selectedSektor = request('sektor');
+        $selectedOpd = request('opd');
+        $selectedUrut = request('urut', 'terbaru');
+        $selectedRecord = (int) request('record', 20);
+        $hasActiveFilter = request()->filled('judul') || request()->filled('sektor') || request()->filled('opd');
+    @endphp
+
     <main id="main">
         <!-- ======= Breadcrumbs Section ======= -->
         <section class="breadcrumbs">
             <div class="container">
-
                 <div class="d-flex justify-content-between align-items-center">
                     <h2>Statistik Sektoral</h2>
                     <ol>
-                        <li><a href="/">Home</a></li>
+                        <li><a href="{{ route('home') }}">Beranda</a></li>
+                        <li>Datasets</li>
                         <li>Statistik Sektoral</li>
                     </ol>
                 </div>
             </div>
         </section><!-- End Breadcrumbs Section -->
-        <section class="inner-page">
+
+        <section class="ds-page-wrapper">
             <div class="container">
-                <div class="row">
-                    <div class="col-md-4 my-auto">
-                        <div class="section-title" data-aos="fade-up">
-                            <h2>Statistik Sektoral</h2>
-                            <p>{{ $datasets->total() }} Data Ditemukan </p>
-                        </div>
-                    </div>
-                    <div class="col-md-8 my-auto">
-                        <form action="{{ route('web-datasets.index') }}" method="get">
-                            <div class="input-group mb-3" data-aos="fade-up">
-                                <span class="input-group-text"><i class='bx bx-search'></i></span>
-                                <div class="form-floating">
-                                    <input type="text" name="judul" value="" class="form-control"
-                                        id="floatingInputGroup1" placeholder="Username">
-                                    <label for="floatingInputGroup1">Cari Statistik Sektoral</label>
+                <form role="form" id="form_filter_datasets" method="get" action="{{ route('web-datasets.index') }}">
+                    {{-- Pertahankan filter OPD dari halaman Organisasi saat melakukan pencarian atau ganti sektor/urutan --}}
+                    @if (request()->filled('opd'))
+                        <input type="hidden" name="opd" value="{{ $selectedOpd }}">
+                    @endif
+
+                    <!-- Editorial Masthead & Pencarian -->
+                    <div class="ds-masthead">
+                        <div class="ds-masthead-inner">
+                            <div class="row g-4 align-items-center">
+                                <div class="col-lg-6">
+                                    <span class="ds-eyebrow">Katalog Open Data Daerah</span>
+                                    <h1 class="ds-page-title">
+                                        Statistik Sektoral
+                                        <span class="ds-count-pill">
+                                            <i class="bi bi-database-check text-primary"></i>
+                                            {{ number_format($datasets->total()) }} dataset
+                                        </span>
+                                    </h1>
+                                    <p class="ds-page-subtitle">
+                                        Koleksi dataset sektoral resmi dari Perangkat Daerah Pemerintah Provinsi Jambi yang
+                                        siap diakses, diolah, dan diunduh secara terbuka.
+                                    </p>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="ds-search-group">
+                                        <i class="bi bi-search text-muted"></i>
+                                        <input type="search" class="form-control" name="judul"
+                                            value="{{ $selectedJudul }}"
+                                            placeholder="Cari topik, indikator, atau judul dataset..."
+                                            aria-label="Cari statistik sektoral">
+                                        <button type="submit" class="ds-search-btn">
+                                            <i class="bi bi-search"></i> Cari
+                                        </button>
+                                    </div>
+
+                                    @if ($hasActiveFilter)
+                                        <div class="active-filter-bar">
+                                            <span class="text-muted">Filter aktif:</span>
+                                            @if (request()->filled('judul'))
+                                                <a href="{{ route('web-datasets.index', request()->except(['judul', 'page'])) }}"
+                                                    class="filter-chip" title="Hapus filter kata kunci">
+                                                    <span>“{{ $selectedJudul }}”</span>
+                                                    <i class="bi bi-x-lg" style="font-size: 10px;"></i>
+                                                </a>
+                                            @endif
+                                            @if (request()->filled('opd'))
+                                                <a href="{{ route('web-datasets.index', request()->except(['opd', 'page'])) }}"
+                                                    class="filter-chip" title="Hapus filter organisasi">
+                                                    <span><i
+                                                            class="bi bi-buildings me-1"></i>{{ \Illuminate\Support\Str::limit($selectedOpd, 32, '...') }}</span>
+                                                    <i class="bi bi-x-lg" style="font-size: 10px;"></i>
+                                                </a>
+                                            @endif
+                                            @if (request()->filled('sektor') && $resolvedSektorMap->has($selectedSektor))
+                                                <a href="{{ route('web-datasets.index', request()->except(['sektor', 'page'])) }}"
+                                                    class="filter-chip" title="Hapus filter sektor">
+                                                    <span>{{ $resolvedSektorMap->get($selectedSektor) }}</span>
+                                                    <i class="bi bi-x-lg" style="font-size: 10px;"></i>
+                                                </a>
+                                            @endif
+                                            <a href="{{ route('web-datasets.index') }}" class="filter-chip-reset">
+                                                Reset semua
+                                            </a>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
-                        </form>
+                        </div>
                     </div>
-                </div>
-                <div class="row gy-3">
-                    <div class="col-md-3" data-aos="fade-right">
-                        <form action="{{ route('web-datasets.index') }}" method="get">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="input-group mb-3">
-                                        <span class="input-group-text">Urutkan Berdasarkan</span>
-                                        <select name="urut" id="urut" class="form-select"
+
+                    <!-- Konten Utama: Sidebar Sektor + Toolbar & Daftar Dataset -->
+                    <div class="row g-4 align-items-start">
+                        <!-- Sidebar Filter Sektor -->
+                        <aside class="col-lg-3">
+                            <div class="filter-sidebar">
+                                <!-- Tombol Collapse khusus Mobile/Tablet -->
+                                <button class="filter-mobile-toggle d-lg-none" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#dsFilterCollapse"
+                                    aria-expanded="{{ request()->filled('sektor') ? 'true' : 'false' }}"
+                                    aria-controls="dsFilterCollapse">
+                                    <span>
+                                        <i class="bi bi-funnel-fill text-warning me-2"></i>
+                                        Filter Sektor
+                                        @if (request()->filled('sektor') && $resolvedSektorMap->has($selectedSektor))
+                                            <span class="badge bg-primary ms-1">1</span>
+                                        @endif
+                                    </span>
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+
+                                <div class="collapse d-lg-block {{ request()->filled('sektor') ? 'show' : '' }}"
+                                    id="dsFilterCollapse">
+                                    <div class="filter-card">
+                                        <div class="filter-card-header">
+                                            <h2 class="filter-card-title">
+                                                <i class="bi bi-funnel-fill"></i>
+                                                Filter Sektor
+                                            </h2>
+                                            @if (request()->filled('sektor'))
+                                                <a href="{{ route('web-datasets.index', request()->except(['sektor', 'page'])) }}"
+                                                    class="small text-danger text-decoration-none fw-semibold">
+                                                    Reset
+                                                </a>
+                                            @endif
+                                        </div>
+
+                                        <div class="filter-card-body">
+                                            <div class="sektor-quick-search">
+                                                <i class="bi bi-search"></i>
+                                                <input type="text" id="sektorQuickInput"
+                                                    placeholder="Saring daftar sektor..." aria-label="Saring daftar sektor"
+                                                    autocomplete="off">
+                                            </div>
+
+                                            <div class="filter-sektor-list" id="sektorFilterList">
+                                                <label
+                                                    class="filter-sektor-item {{ empty($selectedSektor) ? 'active' : '' }}"
+                                                    for="sektor_all" data-name="semua sektor">
+                                                    <input id="sektor_all" name="sektor" value="" type="radio"
+                                                        onchange="this.form.submit()"
+                                                        {{ empty($selectedSektor) ? 'checked' : '' }}>
+                                                    <span class="filter-sektor-dot"></span>
+                                                    <span class="filter-sektor-name">Semua Sektor</span>
+                                                    <i class="bi bi-check2 filter-sektor-check"></i>
+                                                </label>
+
+                                                @foreach ($sektor as $item)
+                                                    @php
+                                                        $isActive = (string) $selectedSektor === (string) $item->id;
+                                                    @endphp
+                                                    <label class="filter-sektor-item {{ $isActive ? 'active' : '' }}"
+                                                        for="sektor_{{ $item->id }}"
+                                                        data-name="{{ mb_strtolower($item->nama_sektor) }}">
+                                                        <input id="sektor_{{ $item->id }}" name="sektor"
+                                                            value="{{ $item->id }}" type="radio"
+                                                            onchange="this.form.submit()"
+                                                            {{ $isActive ? 'checked' : '' }}>
+                                                        <span class="filter-sektor-dot"></span>
+                                                        <span class="filter-sektor-name">{{ $item->nama_sektor }}</span>
+                                                        <i class="bi bi-check2 filter-sektor-check"></i>
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                            <div class="filter-empty-note" id="sektorEmptyNote">
+                                                Sektor tidak ditemukan.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </aside>
+
+                        <!-- Kolom Utama: Toolbar & Daftar Kartu Dataset -->
+                        <div class="col-lg-9">
+                            <div class="ds-toolbar">
+                                <div class="toolbar-info">
+                                    @if ($datasets->total() > 0)
+                                        Menampilkan
+                                        <strong>{{ $datasets->firstItem() ?? 1 }}–{{ $datasets->lastItem() ?? $datasets->count() }}</strong>
+                                        dari <strong>{{ number_format($datasets->total()) }}</strong> dataset
+                                    @else
+                                        Tidak ada dataset yang cocok
+                                    @endif
+                                </div>
+
+                                <div class="toolbar-controls">
+                                    <div class="toolbar-select-wrap">
+                                        <label for="urut" class="mb-0">Urutkan:</label>
+                                        <select name="urut" id="urut" class="form-select form-select-sm"
                                             onchange="this.form.submit()">
-                                            <option value="terbaru"
-                                                {{ app('request')->input('urut') == 'terbaru' ? 'selected' : '' }}>Terbaru
-                                            </option>
-                                            <option value="abjad"
-                                                {{ app('request')->input('urut') == 'abjad' ? 'selected' : '' }}>Abjad
-                                            </option>
+                                            <option value="terbaru" {{ $selectedUrut == 'terbaru' ? 'selected' : '' }}>
+                                                Terbaru</option>
+                                            <option value="abjad" {{ $selectedUrut == 'abjad' ? 'selected' : '' }}>Abjad
+                                                (A–Z)</option>
                                             <option value="terpopuler"
-                                                {{ app('request')->input('urut') == 'terpopuler' ? 'selected' : '' }}>
-                                                Terpopuler</option>
+                                                {{ $selectedUrut == 'terpopuler' ? 'selected' : '' }}>Terpopuler</option>
                                         </select>
                                     </div>
-                                </div>
-                                <div class="col-md-12">
-                                    <div class="input-group mb-3">
-                                        <span class="input-group-text">Tampilkan Sebanyak</span>
-                                        <select name="record" id="record" class="form-select"
+
+                                    <div class="toolbar-select-wrap">
+                                        <label for="record" class="mb-0">Tampilkan:</label>
+                                        <select name="record" id="record" class="form-select form-select-sm"
                                             onchange="this.form.submit()">
-                                            <option
-                                                value="20"{{ app('request')->input('record') == 20 ? 'selected' : '' }}>
-                                                20</option>
-                                            <option
-                                                value="30"{{ app('request')->input('record') == 30 ? 'selected' : '' }}>
-                                                30</option>
-                                            <option
-                                                value="40"{{ app('request')->input('record') == 40 ? 'selected' : '' }}>
-                                                40</option>
-                                            <option
-                                                value="50"{{ app('request')->input('record') == 50 ? 'selected' : '' }}>
-                                                50</option>
+                                            @foreach ([20, 30, 40, 50] as $limit)
+                                                <option value="{{ $limit }}"
+                                                    {{ $selectedRecord == $limit ? 'selected' : '' }}>
+                                                    {{ $limit }}
+                                                </option>
+                                            @endforeach
                                         </select>
                                     </div>
                                 </div>
                             </div>
-                            <div class="card">
-                                <div class="card-header header-sosialdankependudukan text-white fw-bold">
-                                    Filter Datasets
-                                    <i class="bi bi-funnel-fill float-end"></i>
-                                </div>
-                                <div class="card-body">
-                                    <div class="form-check">
-                                        <input class="form-check-input" style="border-radius: 10%" id="flexCheckDefault-1"
-                                            name="sektor" value="" onChange="this.form.submit()" type="radio"
-                                            {{ app('request')->input('sektor') == null ? 'checked' : '' }}>
-                                        <label class="form-check-label" style="font-size: 12px;"
-                                            for="flexCheckDefault-1">All</label>
-                                    </div>
-                                    @foreach ($sektor as $item)
-                                        <div class="form-check">
-                                            <input class="form-check-input" style="border-radius: 10%"
-                                                id="flexCheckDefault-{{ $item->id }}" name="sektor"
-                                                value="{{ $item->id }}" onChange="this.form.submit()" type="radio"
-                                                {{ app('request')->input('sektor') == $item->id ? 'checked' : '' }}>
-                                            <label class="form-check-label" style="font-size: 12px;"
-                                                for="flexCheckDefault-{{ $item->id }}">{{ $item->nama_sektor }}</label>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </form>
-                    </div>
 
-                    <div class="col-md-9">
-                        @foreach ($datasets as $item)
-                            @php
-                                // Logika pembuatan URL friendly text (slug) tetap dipertahankan
-                                $text = preg_replace('~[^\pL\d]+~u', '-', $item->judul);
-                                $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
-                                $text = preg_replace('~[^-\w]+~', '', $text);
-                                $text = trim($text, '-');
-                                $text = preg_replace('~-+~', '-', $text);
-                                $text = strtolower($text);
-                            @endphp
+                            <!-- Daftar Dataset -->
+                            <div class="ds-list">
+                                @forelse ($datasets as $item)
+                                    @php
+                                        $slug = \Illuminate\Support\Str::slug($item->judul);
+                                        $detailUrl = route('web-datasets.show', [$item->id, $slug]);
+                                        $namaSektor = $resolvedSektorMap->get($item->sektor, '-');
+                                        $updatedLabel = !empty($item->updated_at)
+                                            ? \Carbon\Carbon::parse($item->updated_at)->format('d M Y')
+                                            : '-';
+                                    @endphp
+                                    <article class="ds-card">
+                                        <a href="{{ $detailUrl }}" class="ds-icon-box"
+                                            aria-label="Buka dataset {{ $item->judul }}">
+                                            <img src="{{ asset('assets/dataicon.png') }}"
+                                                alt="Ikon Dataset {{ $item->judul }}" loading="lazy" decoding="async"
+                                                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                                            <i class="bi bi-database-fill ds-icon-fallback" style="display: none;"
+                                                aria-hidden="true"></i>
+                                        </a>
 
-                            <div class="card" style="margin-bottom:15px;" data-aos="fade-up">
-                                <div class="g-2 py-3 row">
-                                    <div class="position-relative px-4 col-lg-1 col-md-2 col-sm-3 col-4 my-auto mx-auto"
-                                        style="width: 7.33rem;">
-                                        <img src="{{ asset('assets/dataicon.png') }}" alt="" class="img-fluid ms-3"
-                                            loading="lazy">
-                                    </div>
-                                    <div class="col-lg col-md col-sm-9 col-8 px-4">
-                                        <div class="flex-grow-1 row">
-                                            <div class="col">
-                                                <div class="d-flex flex-column gap-2">
-                                                    <div class="fs-16 font-weight-500 text-capitalize">
-                                                        <a class="fw-bold text-capitalize"
-                                                            href="{{ route('web-datasets.show', [$item->id, $text]) }}"
-                                                            style="color: #3f67d8">{{ $item->judul }}</a>
-                                                    </div>
-                                                    <div class="d-flex flex-column flex-sm-row gap-2">
-                                                        <div class="d-flex align-items-center gap-1"><svg width="20"
-                                                                height="21" viewBox="0 0 20 21" fill="none"
-                                                                xmlns="http://www.w3.org/2000/svg">
-                                                                <path opacity="0.4"
-                                                                    d="M1.74997 18.8334V5.52504C1.74997 3.85004 2.58335 3.00836 4.24168 3.00836H9.43333C11.0917 3.00836 11.9166 3.85004 11.9166 5.52504V18.8334"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M8.95832 8H4.83331C4.49165 8 4.20831 7.71667 4.20831 7.375C4.20831 7.03333 4.49165 6.75 4.83331 6.75H8.95832C9.29999 6.75 9.58332 7.03333 9.58332 7.375C9.58332 7.71667 9.29999 8 8.95832 8Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M8.95832 11.125H4.83331C4.49165 11.125 4.20831 10.8417 4.20831 10.5C4.20831 10.1583 4.49165 9.875 4.83331 9.875H8.95832C9.29999 9.875 9.58332 10.1583 9.58332 10.5C9.58332 10.8417 9.29999 11.125 8.95832 11.125Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M6.875 19.4583C6.53333 19.4583 6.25 19.175 6.25 18.8333V15.7083C6.25 15.3666 6.53333 15.0833 6.875 15.0833C7.21667 15.0833 7.5 15.3666 7.5 15.7083V18.8333C7.5 19.175 7.21667 19.4583 6.875 19.4583Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M19.1667 18.2084H17.275V15.7084C18.0667 15.45 18.6417 14.7084 18.6417 13.8334V12.1667C18.6417 11.075 17.75 10.1833 16.6583 10.1833C15.5667 10.1833 14.675 11.075 14.675 12.1667V13.8334C14.675 14.7 15.2417 15.4333 16.0167 15.7V18.2084H0.833344C0.491677 18.2084 0.208344 18.4917 0.208344 18.8334C0.208344 19.175 0.491677 19.4584 0.833344 19.4584H16.6083C16.625 19.4584 16.6333 19.4667 16.65 19.4667C16.6667 19.4667 16.675 19.4584 16.6917 19.4584H19.1667C19.5083 19.4584 19.7917 19.175 19.7917 18.8334C19.7917 18.4917 19.5083 18.2084 19.1667 18.2084Z"
-                                                                    fill="#F98404"></path>
-                                                            </svg>
-                                                            <div class="fs-14 font-weight-400 text-capitalize">
-                                                                {{ $item->nama_opd }}</div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="d-flex flex-column flex-sm-row gap-2">
-                                                        <div class="d-flex align-items-center gap-1"><svg width="20"
-                                                                height="21" viewBox="0 0 20 21" fill="none"
-                                                                xmlns="http://www.w3.org/2000/svg">
-                                                                <path
-                                                                    d="M13.9583 3.46669V2.16669C13.9583 1.82502 13.675 1.54169 13.3333 1.54169C12.9917 1.54169 12.7083 1.82502 12.7083 2.16669V3.41669H7.29165V2.16669C7.29165 1.82502 7.00832 1.54169 6.66665 1.54169C6.32499 1.54169 6.04165 1.82502 6.04165 2.16669V3.46669C3.79165 3.67502 2.69999 5.01669 2.53332 7.00835C2.51665 7.25002 2.71665 7.45002 2.94999 7.45002H17.05C17.2917 7.45002 17.4917 7.24169 17.4667 7.00835C17.3 5.01669 16.2083 3.67502 13.9583 3.46669Z"
-                                                                    fill="#F98404"></path>
-                                                                <path opacity="0.4"
-                                                                    d="M16.6667 8.70001C17.125 8.70001 17.5 9.07501 17.5 9.53335V14.6667C17.5 17.1667 16.25 18.8333 13.3333 18.8333H6.66667C3.75 18.8333 2.5 17.1667 2.5 14.6667V9.53335C2.5 9.07501 2.875 8.70001 3.33333 8.70001H16.6667Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M7.08333 13C6.86667 13 6.65 12.9083 6.49167 12.7583C6.34167 12.6 6.25 12.3833 6.25 12.1666C6.25 11.95 6.34167 11.7333 6.49167 11.575C6.725 11.3416 7.09167 11.2666 7.4 11.4C7.50833 11.4416 7.6 11.5 7.675 11.575C7.825 11.7333 7.91667 11.95 7.91667 12.1666C7.91667 12.3833 7.825 12.6 7.675 12.7583C7.51667 12.9083 7.3 13 7.08333 13Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M9.99999 13C9.78332 13 9.56666 12.9083 9.40832 12.7583C9.25832 12.6 9.16666 12.3833 9.16666 12.1666C9.16666 11.95 9.25832 11.7333 9.40832 11.575C9.48332 11.5 9.57499 11.4416 9.68332 11.4C9.99166 11.2666 10.3583 11.3416 10.5917 11.575C10.7417 11.7333 10.8333 11.95 10.8333 12.1666C10.8333 12.3833 10.7417 12.6 10.5917 12.7583C10.55 12.7916 10.5083 12.825 10.4667 12.8583C10.4167 12.8916 10.3667 12.9167 10.3167 12.9333C10.2667 12.9583 10.2167 12.975 10.1667 12.9833C10.1083 12.9917 10.0583 13 9.99999 13Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M12.9167 13C12.7 13 12.4833 12.9083 12.325 12.7583C12.175 12.6 12.0833 12.3833 12.0833 12.1667C12.0833 11.95 12.175 11.7333 12.325 11.575C12.4083 11.5 12.4917 11.4416 12.6 11.4C12.75 11.3333 12.9167 11.3166 13.0833 11.35C13.1333 11.3583 13.1833 11.375 13.2333 11.4C13.2833 11.4166 13.3333 11.4417 13.3833 11.475C13.425 11.5083 13.4667 11.5417 13.5083 11.575C13.6583 11.7333 13.75 11.95 13.75 12.1667C13.75 12.3833 13.6583 12.6 13.5083 12.7583C13.4667 12.7916 13.425 12.825 13.3833 12.8583C13.3333 12.8916 13.2833 12.9167 13.2333 12.9333C13.1833 12.9583 13.1333 12.975 13.0833 12.9833C13.025 12.9917 12.9667 13 12.9167 13Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M7.08333 15.9167C6.975 15.9167 6.86667 15.8917 6.76667 15.85C6.65833 15.8084 6.575 15.75 6.49167 15.675C6.34167 15.5167 6.25 15.3 6.25 15.0833C6.25 14.8667 6.34167 14.65 6.49167 14.4917C6.575 14.4167 6.65833 14.3583 6.76667 14.3167C6.91667 14.25 7.08333 14.2333 7.25 14.2667C7.3 14.275 7.35 14.2917 7.4 14.3167C7.45 14.3333 7.5 14.3584 7.55 14.3917C7.59167 14.425 7.63333 14.4584 7.675 14.4917C7.825 14.65 7.91667 14.8667 7.91667 15.0833C7.91667 15.3 7.825 15.5167 7.675 15.675C7.63333 15.7083 7.59167 15.75 7.55 15.775C7.5 15.8083 7.45 15.8334 7.4 15.85C7.35 15.875 7.3 15.8917 7.25 15.9C7.19167 15.9084 7.14167 15.9167 7.08333 15.9167Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M9.99999 15.9167C9.78332 15.9167 9.56666 15.825 9.40832 15.675C9.25832 15.5167 9.16666 15.3 9.16666 15.0833C9.16666 14.8667 9.25832 14.65 9.40832 14.4917C9.71666 14.1834 10.2833 14.1834 10.5917 14.4917C10.7417 14.65 10.8333 14.8667 10.8333 15.0833C10.8333 15.3 10.7417 15.5167 10.5917 15.675C10.4333 15.825 10.2167 15.9167 9.99999 15.9167Z"
-                                                                    fill="#F98404"></path>
-                                                                <path
-                                                                    d="M12.9167 15.9167C12.7 15.9167 12.4833 15.825 12.325 15.675C12.175 15.5167 12.0833 15.3 12.0833 15.0833C12.0833 14.8667 12.175 14.65 12.325 14.4917C12.6333 14.1834 13.2 14.1834 13.5083 14.4917C13.6583 14.65 13.75 14.8667 13.75 15.0833C13.75 15.3 13.6583 15.5167 13.5083 15.675C13.35 15.825 13.1333 15.9167 12.9167 15.9167Z"
-                                                                    fill="#F98404"></path>
-                                                            </svg>
-                                                            <div class="fs-14 font-weight-400 text-capitalize">
-                                                                {{ $item->tahun_datasets }}</div>
-                                                        </div>
-                                                        <div class="sc-fjvvzt hjjJXH">
-                                                            <div
-                                                                class="fs-14 font-weight-400 text-capitalize text-primary py-1 px-2">
-                                                                <i class="bx bx-download"></i>
-                                                                {{ $item->jumlah_unduhan }}
-                                                            </div>
-                                                        </div>
-                                                        <div class="d-flex align-items-center gap-1">
-                                                            <div class="fs-14 font-weight-400 text-capitalize">
-                                                                <span class="badge opacity-70"
-                                                                    style="background-color: #3f67d8">
-                                                                    {{ App\Http\Controllers\WebController\WebDatasetsController::getSektor($item->sektor) }}
-                                                            </div>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                        <div class="ds-body">
+                                            <div class="ds-badge-row">
+                                                @if ($namaSektor !== '-')
+                                                    <span class="ds-sektor-badge">{{ $namaSektor }}</span>
+                                                @endif
+                                                @if (!empty($item->tahun_datasets))
+                                                    <span class="ds-year-badge">
+                                                        <i class="bi bi-calendar3"></i>
+                                                        {{ $item->tahun_datasets }}
+                                                    </span>
+                                                @endif
                                             </div>
-                                            <div class="col-md-2">
-                                                <div
-                                                    class="d-flex flex-column align-items-start align-align-items-lg-end gap-2">
-                                                    <div class="d-flex align-items-center gap-1"><svg width="20"
-                                                            height="20" viewBox="0 0 20 21" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <path opacity="0.4"
-                                                                d="M17.7083 8.125C15.7833 5.1 12.9667 3.35834 9.99999 3.35834C8.51666 3.35834 7.07499 3.79167 5.75832 4.6C4.44166 5.41667 3.25832 6.60834 2.29166 8.125C1.45832 9.43334 1.45832 11.5583 2.29166 12.8667C4.21666 15.9 7.03332 17.6333 9.99999 17.6333C11.4833 17.6333 12.925 17.2 14.2417 16.3917C15.5583 15.575 16.7417 14.3833 17.7083 12.8667C18.5417 11.5667 18.5417 9.43334 17.7083 8.125ZM9.99999 13.8667C8.13332 13.8667 6.63332 12.3583 6.63332 10.5C6.63332 8.64167 8.13332 7.13334 9.99999 7.13334C11.8667 7.13334 13.3667 8.64167 13.3667 10.5C13.3667 12.3583 11.8667 13.8667 9.99999 13.8667Z"
-                                                                fill="#8D9197"></path>
-                                                            <path
-                                                                d="M10 8.11664C8.69167 8.11664 7.625 9.1833 7.625 10.5C7.625 11.8083 8.69167 12.875 10 12.875C11.3083 12.875 12.3833 11.8083 12.3833 10.5C12.3833 9.19164 11.3083 8.11664 10 8.11664Z"
-                                                                fill="#8D9197"></path>
-                                                        </svg>
-                                                        <div class="fs-14 font-weight-400 text-capitalize">
-                                                            {{ $item->total_viewer }} Lihat
-                                                        </div>
-                                                    </div>
-                                                    <div class="fs-14 font-weight-500 text-capitalize">
-                                                        {{ \Carbon\Carbon::parse($item->updated_at)->format('d M Y') }}
-                                                    </div>
-                                                </div>
+
+                                            <h3 class="ds-card-title">
+                                                <a href="{{ $detailUrl }}">{{ $item->judul }}</a>
+                                            </h3>
+
+                                            <div class="ds-meta-row">
+                                                @if (!empty($item->nama_opd))
+                                                    <span class="ds-meta-item">
+                                                        <i class="bi bi-buildings icon-gold"></i>
+                                                        {{ $item->nama_opd }}
+                                                    </span>
+                                                @endif
+                                                <span class="ds-meta-item">
+                                                    <i class="bi bi-clock-history icon-muted"></i>
+                                                    Diperbarui {{ $updatedLabel }}
+                                                </span>
                                             </div>
                                         </div>
+
+                                        <div class="ds-stats-col">
+                                            <div class="ds-metrics-pills">
+                                                <span class="ds-metric-pill ds-metric-download" title="Jumlah unduhan">
+                                                    <i class="bi bi-download"></i>
+                                                    {{ number_format((int) ($item->jumlah_unduhan ?? 0)) }}
+                                                </span>
+                                                <span class="ds-metric-pill ds-metric-view" title="Jumlah dilihat">
+                                                    <i class="bi bi-eye"></i>
+                                                    {{ number_format((int) ($item->total_viewer ?? 0)) }}
+                                                </span>
+                                            </div>
+
+                                            <a href="{{ $detailUrl }}" class="ds-detail-btn">
+                                                Lihat Detail <i class="bi bi-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                    </article>
+                                @empty
+                                    <div class="empty-state-card">
+                                        <div class="empty-state-icon">
+                                            <i class="bi bi-database-x"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-dark mb-1">Dataset tidak ditemukan</h5>
+                                        <p class="text-muted small mb-4">
+                                            Tidak ada dataset statistik sektoral yang sesuai dengan kata kunci, organisasi,
+                                            atau sektor yang dipilih.
+                                        </p>
+                                        <a href="{{ route('web-datasets.index') }}"
+                                            class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-semibold"
+                                            style="background: linear-gradient(135deg, #071952, #1a42a9); border: none;">
+                                            <i class="bi bi-arrow-counterclockwise me-1"></i> Tampilkan Semua Dataset
+                                        </a>
+                                    </div>
+                                @endforelse
+                            </div>
+
+                            <!-- Pagination Rapi & Sejajar -->
+                            @if ($datasets->hasPages())
+                                <div class="ds-pagination-bar mt-5">
+                                    <div class="ds-pagination-info">
+                                        Menampilkan
+                                        <strong>{{ $datasets->firstItem() }}–{{ $datasets->lastItem() }}</strong>
+                                        dari <strong>{{ number_format($datasets->total()) }}</strong> dataset
+                                    </div>
+                                    <div class="ds-pagination">
+                                        {{ $datasets->appends(request()->query())->links('vendor.pagination.bootstrap-5') }}
                                     </div>
                                 </div>
-                            </div>
-                        @endforeach
-                        <div class="mt-3">
-                            {{ $datasets->links('vendor.pagination.bootstrap-5') }}
+                            @endif
                         </div>
                     </div>
-                </div>
+                </form>
             </div>
         </section>
-
     </main><!-- End #main -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Saring cepat daftar sektor di sidebar (client-side, tanpa reload)
+            const quickInput = document.getElementById('sektorQuickInput');
+            const listItems = document.querySelectorAll('#sektorFilterList .filter-sektor-item');
+            const emptyNote = document.getElementById('sektorEmptyNote');
+
+            if (quickInput && listItems.length) {
+                quickInput.addEventListener('input', function() {
+                    const q = this.value.trim().toLowerCase();
+                    let visibleCount = 0;
+
+                    listItems.forEach(item => {
+                        const name = item.getAttribute('data-name') || '';
+                        const match = q === '' || name.includes(q);
+                        item.style.display = match ? 'flex' : 'none';
+                        if (match) visibleCount++;
+                    });
+
+                    if (emptyNote) {
+                        emptyNote.style.display = visibleCount === 0 ? 'block' : 'none';
+                    }
+                });
+            }
+        });
+    </script>
 @endsection

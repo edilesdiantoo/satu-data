@@ -25,54 +25,57 @@ class WebDatasetsController extends Controller
      */
     public function index(Request $request)
     {
-        $opd = Opd::all();
-        $sektor = Sektor::all();
+        $sektor = Sektor::orderBy('nama_sektor', 'asc')->get();
+        $sektorMap = $sektor->pluck('nama_sektor', 'id');
 
-        // Gunakan DB table agar bisa melakukan leftJoin count secara efisien
+        // Pre-aggregate viewer per id_datasets agar MySQL tidak membuat temporary table besar dari d.*
+        $seenSubquery = DB::table('tbl_datasets_seen')
+            ->select('id_datasets', DB::raw('COUNT(*) as total_viewer'))
+            ->groupBy('id_datasets');
+
         $builder = DB::table('tbl_datasets as d')
-            ->leftJoin('tbl_datasets_seen as s', 'd.id', '=', 's.id_datasets')
-            ->select(
-                'd.*',
-                DB::raw('COUNT(s.id) as total_viewer') // Hitung viewer langsung di database
-            )
-            ->groupBy('d.id'); // Kelompokkan berdasarkan id dataset induk
-
-        if ($request->input('judul')) {
-            $queryString = $request->input('judul');
-            $builder->where('d.judul', 'LIKE', "%$queryString%");
-        }
-        if ($request->input('urut')) {
-            $queryString = $request->input('urut');
-            if ($queryString == 'terbaru') {
-                $builder->orderBy('d.updated_at', 'DESC');
-            } elseif ($queryString == 'abjad') {
-                $builder->orderBy('d.judul');
-            } elseif ($queryString == 'terpopuler') {
-                $builder->orderBy('d.jumlah_unduhan', 'DESC');
-            }
-        }
-        if ($request->input('opd')) {
-            $queryString = $request->input('opd');
-            $builder->where('d.nama_opd', $queryString);
-        }
-        if ($request->input('sektor')) {
-            $queryString = $request->input('sektor');
-            $builder->where('d.sektor', $queryString);
-        }
-
-        // Filter dasar aplikasi Anda
-        $builder->where('d.sifat_datasets', 'PUBLIK')
+            ->leftJoinSub($seenSubquery, 's', function ($join) {
+                $join->on('d.id', '=', 's.id_datasets');
+            })
+            ->select([
+                'd.id',
+                'd.judul',
+                'd.nama_opd',
+                'd.sektor',
+                'd.tahun_datasets',
+                'd.jumlah_unduhan',
+                'd.updated_at',
+                DB::raw('COALESCE(s.total_viewer, 0) as total_viewer'),
+            ])
+            ->where('d.sifat_datasets', 'PUBLIK')
             ->where('d.status', 'APPROVED');
 
-        $recordLimit = $request->input('record') ? (int) $request->input('record') : 20;
+        if ($request->filled('judul')) {
+            $queryString = $request->input('judul');
+            $builder->where('d.judul', 'LIKE', "%{$queryString}%");
+        }
 
-        $datasets = $builder->orderBy('d.updated_at', 'DESC')
-            ->paginate($recordLimit)
-            ->withQueryString();
+        if ($request->filled('opd')) {
+            $builder->where('d.nama_opd', $request->input('opd'));
+        }
 
-        // Hapus variabel $seen lama karena sudah dilebur ke dalam objek $datasets
+        if ($request->filled('sektor')) {
+            $builder->where('d.sektor', $request->input('sektor'));
+        }
 
-        return view('website-view.datasets.index', compact('datasets', 'opd', 'sektor'));
+        $urut = $request->input('urut', 'terbaru');
+        if ($urut === 'abjad') {
+            $builder->orderBy('d.judul', 'ASC');
+        } elseif ($urut === 'terpopuler') {
+            $builder->orderBy('d.jumlah_unduhan', 'DESC');
+        } else {
+            $builder->orderBy('d.updated_at', 'DESC');
+        }
+
+        $recordLimit = (int) $request->input('record', 20);
+        $datasets = $builder->paginate($recordLimit)->withQueryString();
+
+        return view('website-view.datasets.index', compact('datasets', 'sektor', 'sektorMap'));
     }
 
     public function ulasan(Request $request, $id_datasets)
@@ -103,7 +106,6 @@ class WebDatasetsController extends Controller
 
     public function show(WebDatasetsLineChart $chart_line, WebDatasetsChart $chart_bar, Request $request, string $id)
     {
-        // $datasets = Datasets::where('id', $id)->where('sifat_datasets','PUBLIK')->where('status','APPROVED')->first();
         $datasets = Datasets::where('id', $id)
             ->where('sifat_datasets', 'PUBLIK')
             ->where('status', 'APPROVED')
@@ -112,6 +114,7 @@ class WebDatasetsController extends Controller
         if (! $datasets) {
             return redirect('/')->with('error', 'Dataset not found.');
         }
+
         $opd = Opd::where('nama_opd', $datasets->nama_opd)->first();
         $metadata = DB::table('tbl_metadata')->where('id_datasets', $id)->first();
         $user = User::where('id', $datasets->diupload_oleh)->first('name');
@@ -139,12 +142,18 @@ class WebDatasetsController extends Controller
             $index_y = 0;
         }
 
+        // Cek apakah API aktif & bersifat PUBLIK untuk dataset ini
+        $datasetApi = \App\Models\DatasetApi::where('datasets_id', $datasets->id)
+            ->where('is_active', true)
+            ->where('sifat_datasets', 'PUBLIK')
+            ->first();
+
         if ($request->input('grafik') == 'line') {
-            return view('website-view.datasets.show', ['chart' => $chart_line->build($id, $index_x, $index_y)], compact('opd', 'maps_data', 'table', 'datasets', 'user', 'viewer', 'metadata', 'tags'));
+            return view('website-view.datasets.show', ['chart' => $chart_line->build($id, $index_x, $index_y)], compact('opd', 'maps_data', 'table', 'datasets', 'user', 'viewer', 'metadata', 'tags', 'datasetApi'));
         } else {
             $grafik = 'bar';
 
-            return view('website-view.datasets.show', ['chart' => $chart_bar->build($id, $index_x, $index_y)], compact('opd', 'maps_data', 'table', 'datasets', 'user', 'viewer', 'metadata', 'tags'));
+            return view('website-view.datasets.show', ['chart' => $chart_bar->build($id, $index_x, $index_y)], compact('opd', 'maps_data', 'table', 'datasets', 'user', 'viewer', 'metadata', 'tags', 'datasetApi'));
         }
     }
 

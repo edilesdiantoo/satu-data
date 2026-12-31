@@ -236,32 +236,42 @@
                                     class="fas fa-fire"></i><span>Dashboard Satu
                                     Data</span></a>
                         </li>
-                        <li class="nav-item @if (Route::is('opddatasets.*') || Route::is('opdpermohonan-data.*') || Route::is('opddatasetsshare.*')) active @endif dropdown">
-                            <a href="#" data-toggle="dropdown"
-                                class="nav-link has-dropdown @if ($c_permohonan_masuk != 0) beep @endif"><i
-                                    class="fas fa-database"></i><span>Datasets</span></a>
+                        <li class="nav-item @if (Route::is('opddatasets.*') || Route::is('opdrencana-terbit.*') || Route::is('opddatasetsshare.*')) active @endif dropdown">
+                            <a href="#" data-toggle="dropdown" class="nav-link has-dropdown">
+                                <i class="fas fa-database"></i><span>Datasets</span>
+                            </a>
                             <ul class="dropdown-menu" style="display: none;">
-                                <li class="nav-item"><a href="{{ route('opddatasets.index') }}"
-                                        class="nav-link">Datasets Saya</a></li>
-                                <li class="nav-item"><a href="{{ route('opdbps.index') }}" class="nav-link">Data
-                                        Dasar</a></li>
-                                <li class="nav-item dropdown">
-                                    <a href="#"
-                                        class="nav-link has-dropdown @if ($c_permohonan_masuk != 0) beep @endif">Permohonan
-                                        Data</a>
-                                    <ul class="dropdown-menu" style="display: none;">
-                                        <li class="nav-item"><a href="{{ route('opdpermohonan-data.masuk') }}"
-                                                class="nav-link">Permohonan Masuk
-                                                @if ($c_permohonan_masuk != 0)
-                                                    <span class="badge badge-danger">{{ $c_permohonan_masuk }}</span>
-                                                @endif
-                                            </a>
-                                        </li>
-                                        <li class="nav-item"><a href="{{ route('opdpermohonan-data.index') }}"
-                                                class="nav-link">Permohonan Keluar</a>
-                                        </li>
-                                    </ul>
+                                <li class="nav-item">
+                                    <a href="{{ route('opddatasets.index') }}" class="nav-link">Datasets Saya</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('opdrencana-terbit.index') }}" class="nav-link">Rencana
+                                        Terbit</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('opdbps.index') }}" class="nav-link">Data Dasar</a>
+                                </li>
+
+                                {{-- Permohonan Data (sementara dinonaktifkan)
+        <li class="nav-item dropdown">
+            <a href="#"
+                class="nav-link has-dropdown @if ($c_permohonan_masuk != 0) beep @endif">Permohonan
+                Data</a>
+            <ul class="dropdown-menu" style="display: none;">
+                <li class="nav-item"><a href="{{ route('opdpermohonan-data.masuk') }}"
+                        class="nav-link">Permohonan Masuk
+                        @if ($c_permohonan_masuk != 0)
+                            <span class="badge badge-danger">{{ $c_permohonan_masuk }}</span>
+                        @endif
+                    </a>
+                </li>
+                <li class="nav-item"><a href="{{ route('opdpermohonan-data.index') }}"
+                        class="nav-link">Permohonan Keluar</a>
+                </li>
+            </ul>
+        </li>
+        --}}
+
                                 <li class="nav-item">
                                     <a href="{{ route('opddatasetsshare.index') }}"
                                         class="nav-link @if ($c_datasets_berbagi != 0) beep @endif">

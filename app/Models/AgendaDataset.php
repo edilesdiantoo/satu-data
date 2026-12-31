@@ -24,9 +24,16 @@ class AgendaDataset extends Model
      */
     protected $fillable = [
         'datasets_id', 'tanggal', 'bulan', 'tahun', 'judul_rilis',
-        'deskripsi', 'metadata', 'db_datasets', 'status',
+        'deskripsi', 'metadata', 'db_datasets', 'status', 'status_verifikasi',
+        'alasan',
     ];
 
     // Karena Primary Key Anda adalah 'id' (default Laravel),
     // Anda tidak perlu mendefinisikan $primaryKey di sini.
+
+    // Tambahkan relasi ini (jangan hapus relasi lama jika sudah ada yang lain)
+    public function dataset()
+    {
+        return $this->belongsTo(Datasets::class, 'datasets_id', 'id');
+    }
 }

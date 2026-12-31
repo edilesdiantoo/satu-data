@@ -173,8 +173,8 @@ class DatasetsController extends Controller
             ]);
         }
 
+        // Simpan jadwal rilis tahunan jika diisi
         $tahun_rilis = $request->tahun_datasets;
-
         $bulan_map = [
             'tgl_jan' => 'Januari',
             'tgl_feb' => 'Februari',
@@ -190,32 +190,33 @@ class DatasetsController extends Controller
             'tgl_des' => 'Desember',
         ];
 
-        // Inisialisasi array untuk menampung data yang akan disimpan
-        $data_to_insert = []; // DIGANTI menjadi data_to_insert agar konsisten
+        $waktuSekarang = now();
+        $hariIni = (int) $waktuSekarang->format('j');
+        $tahunIni = (string) $waktuSekarang->format('Y');
+        $bulanIni = array_values($bulan_map)[(int) $waktuSekarang->format('n') - 1];
 
+        $data_to_insert = [];
         foreach ($bulan_map as $field_input => $nama_bulan) {
-            // 1. Ambil nilai tanggal dari input field
-            // Menggunakan properti dinamis ($request->$field_input) sudah OK
             $hari = $request->$field_input;
 
-            // 2. Periksa apakah user mengisikan tanggal untuk bulan ini
             if (! empty($hari)) {
-                // 3. Jika ada, tambahkan ke array data_to_insert
-                $data_to_insert[] = [
-                    'datasets_id' => $datasets->id,        // ID dari datasets yang baru dibuat
-                    'tanggal' => (int) $hari,          // Hari/Tanggal
-                    'bulan' => $nama_bulan,         // Nama Bulan
+                // Jika tanggal, bulan, dan tahun sama dengan tanggal dibuat -> status '1' (View), selain itu '0' (rilis)
+                $isSamaDenganCreated = ((int) $hari === $hariIni)
+                    && ($nama_bulan === $bulanIni)
+                    && ((string) $tahun_rilis === $tahunIni);
 
-                    'tahun' => $tahun_rilis,        // Ambil nilai dari $request->tahun_datasets
-                    'status' => '1',
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                $data_to_insert[] = [
+                    'datasets_id' => $datasets->id,
+                    'tanggal' => (int) $hari,
+                    'bulan' => $nama_bulan,
+                    'tahun' => $tahun_rilis,
+                    'status' => $isSamaDenganCreated ? '1' : '0',
+                    'created_at' => $waktuSekarang,
+                    'updated_at' => $waktuSekarang,
                 ];
             }
         }
 
-        // *** PERBAIKAN PENTING DI SINI ***
-        // Menggunakan AgendaDataset::insert() dan array $data_to_insert yang benar
         if (! empty($data_to_insert)) {
             AgendaDataset::insert($data_to_insert);
         }
@@ -433,27 +434,6 @@ class DatasetsController extends Controller
     }
 
     // ============= ini agenda ================///
-    public function agendaList(Request $request)
-    {
-        $agendaDatasetIds = DB::table('tbl_agenda_datasets')->pluck('datasets_id');
-
-        $datasets = Datasets::whereIn('id', $agendaDatasetIds);
-
-        if ($request->has('nama_opd') && ! empty($request->nama_opd)) {
-            $datasets->where('nama_opd', 'like', '%'.$request->nama_opd.'%');
-        }
-
-        $datasets = $datasets->latest()->get();
-
-        $datasetsAgenda = Datasets::with('agendas')->latest()->get();
-
-        $users = User::all();
-        $title = 'Hapus Datasets !';
-        $text = 'Kamu yakin ingin Menghapus Datasets ini?';
-        confirmDelete($title, $text);
-
-        return view('super-admin.datasets.agenda-list', compact('datasets', 'users', 'datasetsAgenda'));
-    }
 
     public function agendaRilis(string $id, Request $request)
     {
@@ -644,8 +624,8 @@ class DatasetsController extends Controller
             ]);
         }
 
+        // Simpan jadwal rilis tahunan jika diisi
         $tahun_rilis = $request->tahun_datasets;
-
         $bulan_map = [
             'tgl_jan' => 'Januari',
             'tgl_feb' => 'Februari',
@@ -661,32 +641,33 @@ class DatasetsController extends Controller
             'tgl_des' => 'Desember',
         ];
 
-        // Inisialisasi array untuk menampung data yang akan disimpan
-        $data_to_insert = []; // DIGANTI menjadi data_to_insert agar konsisten
+        $waktuSekarang = now();
+        $hariIni = (int) $waktuSekarang->format('j');
+        $tahunIni = (string) $waktuSekarang->format('Y');
+        $bulanIni = array_values($bulan_map)[(int) $waktuSekarang->format('n') - 1];
 
+        $data_to_insert = [];
         foreach ($bulan_map as $field_input => $nama_bulan) {
-            // 1. Ambil nilai tanggal dari input field
-            // Menggunakan properti dinamis ($request->$field_input) sudah OK
             $hari = $request->$field_input;
 
-            // 2. Periksa apakah user mengisikan tanggal untuk bulan ini
             if (! empty($hari)) {
-                // 3. Jika ada, tambahkan ke array data_to_insert
-                $data_to_insert[] = [
-                    'datasets_id' => $datasets->id,        // ID dari datasets yang baru dibuat
-                    'tanggal' => (int) $hari,          // Hari/Tanggal
-                    'bulan' => $nama_bulan,         // Nama Bulan
+                // Jika tanggal, bulan, dan tahun sama dengan tanggal dibuat -> status '1' (View), selain itu '0' (rilis)
+                $isSamaDenganCreated = ((int) $hari === $hariIni)
+                    && ($nama_bulan === $bulanIni)
+                    && ((string) $tahun_rilis === $tahunIni);
 
-                    'tahun' => $tahun_rilis,        // Ambil nilai dari $request->tahun_datasets
-                    'status' => '0',
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                $data_to_insert[] = [
+                    'datasets_id' => $datasets->id,
+                    'tanggal' => (int) $hari,
+                    'bulan' => $nama_bulan,
+                    'tahun' => $tahun_rilis,
+                    'status' => $isSamaDenganCreated ? '1' : '0',
+                    'created_at' => $waktuSekarang,
+                    'updated_at' => $waktuSekarang,
                 ];
             }
         }
 
-        // *** PERBAIKAN PENTING DI SINI ***
-        // Menggunakan AgendaDataset::insert() dan array $data_to_insert yang benar
         if (! empty($data_to_insert)) {
             AgendaDataset::insert($data_to_insert);
         }
@@ -694,5 +675,250 @@ class DatasetsController extends Controller
         (new AktivitasController)->store(Auth::user()->id, 'Menambahkan Datasets dengan Nama '.$request->judul, 'D1', Auth::user()->role);
 
         return redirect()->route('datasets.index')->with('success', 'Berhasil Menambahkan Data Baru !');
+    }
+
+    public function agendaList(Request $request)
+    {
+        $agendaDatasetIds = DB::table('tbl_agenda_datasets')->pluck('datasets_id');
+
+        $datasets = Datasets::with('agendas')->whereIn('id', $agendaDatasetIds);
+
+        if ($request->has('nama_opd') && ! empty($request->nama_opd)) {
+            $datasets->where('nama_opd', 'like', '%'.$request->nama_opd.'%');
+        }
+
+        $datasets = $datasets->latest()->get();
+        $users = User::all();
+
+        return view('super-admin.datasets.agenda-list', compact('datasets', 'users'));
+    }
+
+    public function agendaDetail(Request $request, $agenda_id)
+    {
+        $agenda = AgendaDataset::findOrFail($agenda_id);
+        $datasets = Datasets::findOrFail($agenda->datasets_id);
+
+        $metadata = DB::table('tbl_metadata')->where('agenda_datasets_id', $agenda->id)->first();
+        if (! $metadata) {
+            $metadata = DB::table('tbl_metadata')
+                ->where('id_datasets', $datasets->id)
+                ->whereNull('agenda_datasets_id')
+                ->first() ?? DB::table('tbl_metadata')->where('id_datasets', $datasets->id)->first();
+        }
+
+        $nama_table = ! empty($agenda->db_datasets) ? $agenda->db_datasets : $datasets->db_datasets;
+        $columns = [];
+        $rows = [];
+
+        if (! empty($nama_table) && Schema::hasTable($nama_table)) {
+            $allColumns = Schema::getColumnListing($nama_table);
+            $columns = array_values(array_diff($allColumns, ['id', 'created_at', 'updated_at']));
+            $rows = DB::table($nama_table)->get();
+        }
+
+        $sektor = Sektor::all();
+        $main_sektor = DB::table('tbl_main_sektor')->get();
+        $isEditMode = $request->query('mode') === 'edit';
+
+        return view('super-admin.datasets.agenda-detail-rilis', compact(
+            'datasets',
+            'agenda',
+            'metadata',
+            'columns',
+            'rows',
+            'sektor',
+            'main_sektor',
+            'isEditMode'
+        ));
+    }
+
+    public function agendaVerifikasi(Request $request, $agenda_id)
+    {
+        $request->validate([
+            'status_verifikasi' => 'required|in:PENDING,APPROVED,REPAIR,REJECTED',
+            'alasan' => 'required_if:status_verifikasi,REPAIR,REJECTED',
+        ], [
+            'alasan.required_if' => 'Alasan wajib diisi jika status Perlu Perbaikan atau Ditolak.',
+        ]);
+
+        $agenda = AgendaDataset::findOrFail($agenda_id);
+        $alasan = in_array($request->status_verifikasi, ['REPAIR', 'REJECTED']) ? $request->alasan : null;
+
+        $agenda->update([
+            'status_verifikasi' => $request->status_verifikasi,
+            'alasan' => $alasan,
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('datasets.agenda-detail', $agenda->id)
+            ->with('success', 'Status verifikasi rilis bulan '.$agenda->bulan.' berhasil diperbarui!');
+    }
+
+    public function agendaUpdate(Request $request, $agenda_id)
+    {
+        $request->validate([
+            'nama_kolom' => 'required|array|min:1',
+            'metadata' => 'nullable|mimes:pdf|max:5048',
+        ]);
+
+        $agenda = AgendaDataset::findOrFail($agenda_id);
+        $datasets = Datasets::findOrFail($agenda->datasets_id);
+
+        $filename = $agenda->metadata;
+        if ($request->hasFile('metadata')) {
+            if (! empty($filename) && $filename !== $datasets->metadata) {
+                $oldPath = public_path('assets/metadata/'.$filename);
+                if (File::exists($oldPath)) {
+                    File::delete($oldPath);
+                }
+            }
+            $filename = time().'.'.$request->metadata->extension();
+            $request->metadata->move(public_path('assets/metadata'), $filename);
+        }
+
+        $columns = array_values(array_filter(array_map(function ($col) {
+            return strtolower(str_replace(' ', '_', trim($col)));
+        }, $request->nama_kolom), function ($col) {
+            return ! empty($col) && ! in_array($col, ['id', 'created_at', 'updated_at']);
+        }));
+
+        if (count($columns) !== count(array_unique($columns))) {
+            return redirect()->back()->with('toast_error', 'Nama kolom tidak boleh sama!');
+        }
+
+        $db_name = ! empty($agenda->db_datasets) ? $agenda->db_datasets : $datasets->db_datasets;
+
+        if (empty($db_name) || ! Schema::hasTable($db_name)) {
+            $judul = Str::slug($agenda->judul_rilis ?? $datasets->judul);
+            $prefix = Str::limit(implode('_', array_slice(explode('-', $judul), 0, 3)), 45, '');
+            $db_name = strtolower(trim($prefix, '_').'_'.Str::random(5));
+
+            Schema::create($db_name, function (Blueprint $table) use ($columns) {
+                $table->increments('id');
+                foreach ($columns as $col) {
+                    $table->text($col)->nullable();
+                }
+                $table->timestamps();
+            });
+        } else {
+            $existingCols = array_diff(Schema::getColumnListing($db_name), ['id', 'created_at', 'updated_at']);
+            $colsToDrop = array_diff($existingCols, $columns);
+            $colsToAdd = array_diff($columns, $existingCols);
+
+            if (! empty($colsToDrop)) {
+                Schema::table($db_name, function (Blueprint $table) use ($colsToDrop) {
+                    $table->dropColumn(array_values($colsToDrop));
+                });
+            }
+            if (! empty($colsToAdd)) {
+                Schema::table($db_name, function (Blueprint $table) use ($colsToAdd) {
+                    foreach ($colsToAdd as $col) {
+                        $table->text($col)->nullable();
+                    }
+                });
+            }
+            DB::table($db_name)->truncate();
+        }
+
+        if ($request->has('isi_kolom')) {
+            $insert_data = [];
+            $now = now();
+            $hasTimestamps = Schema::hasColumn($db_name, 'created_at');
+
+            foreach ($request->isi_kolom as $row_values) {
+                $row_entry = [];
+                $has_value = false;
+                foreach ($columns as $index => $col_name) {
+                    $val = $row_values[$index] ?? null;
+                    $row_entry[$col_name] = $val;
+                    if ($val !== null && $val !== '') {
+                        $has_value = true;
+                    }
+                }
+                if ($has_value) {
+                    if ($hasTimestamps) {
+                        $row_entry['created_at'] = $now;
+                        $row_entry['updated_at'] = $now;
+                    }
+                    $insert_data[] = $row_entry;
+                }
+            }
+
+            if (! empty($insert_data)) {
+                foreach (array_chunk($insert_data, 500) as $chunk) {
+                    DB::table($db_name)->insert($chunk);
+                }
+            }
+        }
+
+        $agenda->update([
+            'deskripsi' => $request->deskripsi,
+            'metadata' => $filename,
+            'db_datasets' => $db_name,
+            'status' => '1',
+            'updated_at' => now(),
+        ]);
+
+        DB::table('tbl_metadata')->updateOrInsert(
+            ['id_datasets' => $agenda->datasets_id, 'agenda_datasets_id' => $agenda->id],
+            [
+                'pengukuran_datasets' => $request->pengukuran_datasets,
+                'tingkat_penyajian_datasets' => $request->tingkat_penyajian_datasets,
+                'cakupan_datasets' => $request->cakupan_datasets,
+                'bidang' => $request->bidang,
+                'penanggung_jawab' => $request->penanggung_jawab,
+                'kontak_produsen' => $request->kontak_produsen,
+                'kode_indikator' => $request->kode_indikator,
+                'bidang_urusan' => $request->bidang_urusan,
+                'satuan_datasets' => $request->satuan_datasets,
+                'frekuensi_datasets' => $request->frekuensi_datasets,
+                'dimensi_datasets' => $request->dimensi_datasets,
+                'updated_at' => now(),
+            ]
+        );
+
+        return redirect()->route('datasets.agenda-detail', $agenda->id)
+            ->with('success', 'Data rilis bulan '.$agenda->bulan.' berhasil diperbarui!');
+    }
+
+    public function agendaReset($agenda_id)
+    {
+        $agenda = AgendaDataset::findOrFail($agenda_id);
+        $datasetUtama = Datasets::find($agenda->datasets_id);
+
+        if (! empty($agenda->db_datasets)) {
+            if ($datasetUtama && $agenda->db_datasets !== $datasetUtama->db_datasets) {
+                if (Schema::hasTable($agenda->db_datasets)) {
+                    Schema::drop($agenda->db_datasets);
+                }
+            } elseif ($datasetUtama && $agenda->db_datasets === $datasetUtama->db_datasets) {
+                if (Schema::hasTable($agenda->db_datasets)) {
+                    DB::table($agenda->db_datasets)->truncate();
+                }
+            }
+        }
+
+        if (! empty($agenda->metadata) && (! $datasetUtama || $agenda->metadata !== $datasetUtama->metadata)) {
+            $metaPath = public_path('assets/metadata/'.$agenda->metadata);
+            if (File::exists($metaPath)) {
+                File::delete($metaPath);
+            }
+        }
+
+        DB::table('tbl_metadata')->where('agenda_datasets_id', $agenda->id)->delete();
+
+        $agenda->update([
+            'judul_rilis' => null,
+            'deskripsi' => null,
+            'metadata' => null,
+            'db_datasets' => null,
+            'status' => '0',
+            'status_verifikasi' => null,
+            'alasan' => null,
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('datasets.agendaList')
+            ->with('success', 'Data rilis bulan '.$agenda->bulan.' dihapus. Jadwal rilis tetap tersimpan.');
     }
 }

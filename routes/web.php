@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\BpsController;
 use App\Http\Controllers\Admin\BukuDigitalController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DatasetApiController;
 use App\Http\Controllers\Admin\DatasetsApiController;
 use App\Http\Controllers\Admin\DatasetsController;
 use App\Http\Controllers\Admin\GalleryController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Admin\SektorController;
 use App\Http\Controllers\Admin\UlasanController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VisualisasiController;
+use App\Http\Controllers\Api\OpenDataApiController;
 use App\Http\Controllers\Auth\AuthentikasiController;
 use App\Http\Controllers\OPD\OpdAktivitasController;
 use App\Http\Controllers\OPD\OpdArtikelController;
@@ -33,6 +35,7 @@ use App\Http\Controllers\OPD\OpdGraphController;
 use App\Http\Controllers\OPD\OpdInfografisController;
 use App\Http\Controllers\OPD\OpdPermohonanDataController;
 use App\Http\Controllers\OPD\OpdPublikasiController;
+use App\Http\Controllers\Opd\OpdRencanaTerbitController;
 use App\Http\Controllers\OPD\OpdUserController;
 use App\Http\Controllers\WebController\HomeController;
 use App\Http\Controllers\WebController\VisitorController;
@@ -43,20 +46,16 @@ use App\Http\Controllers\WebController\WebApiMetaDatasetsController;
 use App\Http\Controllers\WebController\WebArtikelController;
 use App\Http\Controllers\WebController\WebBeritaController;
 use App\Http\Controllers\WebController\WebDatasetsController;
+use App\Http\Controllers\WebController\WebEwalidataController;
 use App\Http\Controllers\WebController\WebGalleryController;
 use App\Http\Controllers\WebController\WebInfografisController;
-use App\Http\Controllers\WebController\WebPermohonan\WebPublikasiController;
+use App\Http\Controllers\WebController\WebPublikasiController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -67,40 +66,48 @@ Route::resource('web-datasets', WebDatasetsController::class)->except([
 
 Route::get('/web-datasets/{id}/{bearer}/fetch', [WebDatasetsController::class, 'fetchTableData'])->name('web-datasets.fetch');
 
-// Route::get('/download-metadata/{id}', [WebDatasetsController::class, 'getDownloadMetadata'])->name('download_metadata');
 Route::get('/visualisasi/show/{id}/{slug}', [HomeController::class, 'show_visualisasi'])->name('web-visualisasi.show');
 Route::get('/publikasi/informasi/stunting', [HomeController::class, 'stunting_index'])->name('web-berita.stunting');
 Route::get('/publikasi/informasi/organisasi', [HomeController::class, 'organisasi'])->name('organisasi.informasi');
-// Route::get('/web-datasets/download/{id}/{slug}', [WebDatasetsController::class, 'download'])->name('web-datasets.download');
-// Route::get('/web-datasets/downloadCsv/{id}/{slug}', [WebDatasetsController::class, 'downloadCsv'])->name('web-datasets.downloadCsv');
-// Route::get('/web-datasets/role/download/{id}/{slug}', [WebDatasetsController::class, 'role_download'])->name('role-datasets.download');
-// Route::get('/web-datasets/share/download/{id}/{slug}', [WebDatasetsController::class, 'share_download'])->name('share-datasets.download');
 Route::get('/web-datasets/{id}/{slug}', [WebDatasetsController::class, 'show'])->name('web-datasets.show');
 Route::post('/web-datasets/ulasan/{id}', [WebDatasetsController::class, 'ulasan'])->name('web-datasets.ulasan');
 Route::get('/data-dasar/badan-pusat-statistik', [WebApiBPSController::class, 'index'])->name('web-datadasar.index');
 Route::get('/data-dasar/download/{id}/{tahun}', [WebApiBPSController::class, 'download_excel'])->name('web-datadasar.download');
 Route::get('/data-dasar/{id}/{slug}', [WebApiBPSController::class, 'show'])->name('web-datadasar.show');
 
-// Baris 70: Metadata
+// Metadata
 Route::get('/download-metadata/{id}', [WebDatasetsController::class, 'getDownloadMetadata'])->name('download_metadata')->middleware('throttle:5,1');
 
-// Baris 74: Download Excel (Website)
+// Download Excel (Website)
 Route::get('/web-datasets/download/{id}/{slug}', [WebDatasetsController::class, 'download'])->name('web-datasets.download')->middleware('throttle:5,1');
 
-// Baris 75: Download CSV (Website)
+// Download CSV (Website)
 Route::get('/web-datasets/downloadCsv/{id}/{slug}', [WebDatasetsController::class, 'downloadCsv'])->name('web-datasets.downloadCsv')->middleware('throttle:5,1');
 
-// Baris 76: Role Download
+// Role Download
 Route::get('/web-datasets/role/download/{id}/{slug}', [WebDatasetsController::class, 'role_download'])->name('role-datasets.download')->middleware('throttle:5,1');
 
-// Baris 77: Share Download
+// Share Download
 Route::get('/web-datasets/share/download/{id}/{slug}', [WebDatasetsController::class, 'share_download'])->name('share-datasets.download')->middleware('throttle:5,1');
 
+// 1. Route Statistik API Sektoral (Katalog & Live Test API)
 Route::get('/web-datasets-api', [WebApiDatasetsController::class, 'index'])->name('web-datasets-api.index');
-Route::get('/web-datasets-api/{id}/{slug}', [WebApiDatasetsController::class, 'show'])->name('web-datasets-api.show');
-Route::get('/web-datasets-api/{id}', [WebApiDatasetsController::class, 'download'])->name('web-datasets-api.download');
+Route::get('/web-datasets-api/{id}/{slug?}', [WebApiDatasetsController::class, 'show'])->name('web-datasets-api.show');
 
+// 2. Route Metadata Sektoral (Preview PDF)
 Route::get('/web-metadatasets-api', [WebApiMetaDatasetsController::class, 'index'])->name('web-metadatasets-api.index');
+Route::get('/web-metadatasets-api/{id}/preview-pdf', [WebApiMetaDatasetsController::class, 'previewPdf'])->name('web-metadatasets-api.preview-pdf');
+
+// 3. Route Walidata (E-Walidata SIPD RI)
+Route::get('/ewalidata-sipd', [WebEwalidataController::class, 'index'])->name('web-ewalidata.index');
+Route::get('/ewalidata-sipd/highlight', [WebEwalidataController::class, 'highlight'])->name('web-ewalidata.highlight');
+Route::get('/ewalidata-sipd/export-csv', [WebEwalidataController::class, 'exportCsv'])->name('web-ewalidata.export');
+Route::get('/ewalidata-sipd/{kode}/export-csv', [WebEwalidataController::class, 'exportDetailCsv'])
+    ->where('kode', '[A-Za-z0-9.\-_]+')
+    ->name('web-ewalidata.export-detail');
+Route::get('/ewalidata-sipd/{kode}', [WebEwalidataController::class, 'show'])
+    ->where('kode', '[A-Za-z0-9.\-_]+')
+    ->name('web-ewalidata.show');
 
 Route::get('/publikasi/berita', [WebBeritaController::class, 'index'])->name('web-berita.index');
 Route::get('/publikasi/berita/{id}/{slug}', [WebBeritaController::class, 'show'])->name('web-berita.show');
@@ -113,12 +120,8 @@ Route::get('/publikasi/gallery/{id}/{slug}', [WebGalleryController::class, 'show
 Route::get('/web-infografis', [WebInfografisController::class, 'index'])->name('web-infografis.index');
 Route::get('/web-storyboard', [HomeController::class, 'storyboard'])->name('web-storyboard.index');
 Route::get('/web-buku', [HomeController::class, 'buku'])->name('web-buku-digital.index');
-Route::get('/web-permohonan-data', [WebPermohonanData::class, 'index'])->name('web-permohonan.index');
-Route::get('/web-permohonan-data/show', [WebPermohonanData::class, 'show'])->name('web-permohonan.show');
-Route::get('/web-permohonan-data/create', [WebPermohonanData::class, 'create'])->name('web-permohonan.create');
-Route::post('/web-permohonan-data/store', [WebPermohonanData::class, 'store'])->name('web-permohonan.store');
-Route::post('/web-permohonan-data/check_idtracking', [WebPermohonanData::class, 'check_idtracking'])->name('check_idtracking');
-// webagenda
+
+// Web Agenda
 Route::get('/publikasi/agenda', [WebAgendaController::class, 'index'])->name('web-agenda.index');
 Route::get('/get-event-details', [WebAgendaController::class, 'getEventDetails'])->name('getEventDetails');
 Route::get('/get-events-by-month', [WebAgendaController::class, 'getEventsByMonth'])->name('getEventsByMonth');
@@ -129,11 +132,14 @@ Route::get('web-agenda/fetch-data/{id}/{bearer}', [WebAgendaController::class, '
 Route::get('/web-agenda/download/{id}/{slug}', [WebAgendaController::class, 'downloadExcel'])->name('web-agenda.download');
 Route::get('/web-agenda/downloadCsv/{id}/{slug}', [WebAgendaController::class, 'downloadCsv'])->name('web-agenda.downloadCsv');
 Route::get('/get-monthly-events', [AgendaController::class, 'getMonthlyEvents'])->name('getMonthlyEvents');
-// end
+
+Route::get('/api/v1/dataset/{id}', [OpenDataApiController::class, 'show'])->name('api.v1.dataset.show');
+
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [AuthentikasiController::class, 'login'])->name('login');
     Route::post('/authentikasi', [AuthentikasiController::class, 'authenticate'])->name('authentikasi');
 });
+
 Route::middleware('checkRole:admin')->group(function () {
     Route::get('/datasets-api', [DatasetsApiController::class, 'index'])->name('datasets-api.index');
     Route::get('/datasets-api/download/{id}', [DatasetsApiController::class, 'download'])->name('datasets-api.download');
@@ -180,6 +186,23 @@ Route::middleware('checkRole:admin')->group(function () {
     Route::resource('permohonan-data', PermohonanDataController::class);
     Route::get('/feedback', [UlasanController::class, 'index'])->name('feedback.index');
     Route::delete('/feedback-destroy/{id}', [UlasanController::class, 'destroy'])->name('feedback.destroy');
+
+    Route::get('/datasets/agenda-detail/{agenda_id}', [DatasetsController::class, 'agendaDetail'])->name('datasets.agenda-detail');
+    Route::post('/datasets/agenda-verifikasi/{agenda_id}', [DatasetsController::class, 'agendaVerifikasi'])->name('datasets.agenda-verifikasi');
+    Route::put('/datasets/agenda-update/{agenda_id}', [DatasetsController::class, 'agendaUpdate'])->name('datasets.agenda-update');
+    Route::delete('/datasets/agenda-reset/{agenda_id}', [DatasetsController::class, 'agendaReset'])->name('datasets.agenda-reset');
+
+    Route::prefix('kelola-api-dataset')->name('kelola-api.')->group(function () {
+        Route::get('/', [DatasetApiController::class, 'index'])->name('index');
+        Route::get('/create', [DatasetApiController::class, 'create'])->name('create');
+        Route::post('/store', [DatasetApiController::class, 'store'])->name('store');
+        Route::get('/edit/{id}', [DatasetApiController::class, 'edit'])->name('edit');
+        Route::put('/update/{id}', [DatasetApiController::class, 'update'])->name('update');
+        Route::delete('/destroy/{id}', [DatasetApiController::class, 'destroy'])->name('destroy');
+
+        Route::get('/get-datasets-by-opd/{id_opd}', [DatasetApiController::class, 'getDatasetsByOpd'])->name('get-datasets');
+        Route::get('/logs/{id}/{id_opd?}', [DatasetApiController::class, 'logs'])->name('logs');
+    });
 });
 
 Route::middleware('checkRole:opd')->group(function () {
@@ -210,8 +233,6 @@ Route::middleware('checkRole:opd')->group(function () {
     Route::resource('akun-opd/permohonan-keluar/opdpermohonan-data', OpdPermohonanDataController::class);
     Route::get('/akun-opd/permohonan-masuk/opdpermohonan-data', [OpdPermohonanDataController::class, 'masuk'])->name('opdpermohonan-data.masuk');
     Route::post('/akun-opd/permohonan-acc/{id}', [OpdPermohonanDataController::class, 'proses'])->name('opdprosespermohonan-data.masuk');
-    // Route::get('/akun-opd/permohonan-masuk/edit-opdpermohonan-data/{id}', [OpdPermohonanDataController::class, 'edit_masuk'])->name('opdpermohonan-data.edit');
-    // Route::get('/akun-opd/permohonan-keluar/edit-opdpermohonan-data/{id}', [OpdPermohonanDataController::class, 'edit'])->name('opdpermohonan-data.edit');
     Route::post('/akun-opd/terbit-permohonan/{id}', [OpdPermohonanDataController::class, 'update_masuk'])->name('opdprosespermohonan-data.terbit');
 
     Route::get('/akun-opd/opd-datasets-share', [OpdDatasetsShareController::class, 'index'])->name('opddatasetsshare.index');
@@ -228,12 +249,19 @@ Route::middleware('checkRole:opd')->group(function () {
     Route::resource('akun-opd/opd-artikel', OpdArtikelController::class);
     Route::resource('akun-opd/opd-infografis', OpdInfografisController::class);
     Route::resource('akun-opd/opd-publikasi', OpdPublikasiController::class);
+
+    Route::get('/akun-opd/rencana-terbit', [OpdRencanaTerbitController::class, 'index'])->name('opdrencana-terbit.index');
+    Route::post('/akun-opd/rencana-terbit', [OpdRencanaTerbitController::class, 'store'])->name('opdrencana-terbit.store');
+    Route::patch('/akun-opd/rencana-terbit/{id}', [OpdRencanaTerbitController::class, 'update'])->name('opdrencana-terbit.update');
+    Route::delete('/akun-opd/rencana-terbit/{id}', [OpdRencanaTerbitController::class, 'destroy'])->name('opdrencana-terbit.destroy');
+
+    Route::get('/akun-opd/rencana-terbit/rilis/{id}', [OpdRencanaTerbitController::class, 'rilis'])->name('opdrencana-terbit.rilis');
+    Route::post('/akun-opd/rencana-terbit/rilis/{agenda_id}', [OpdRencanaTerbitController::class, 'prosesRilis'])->name('opdrencana-terbit.proses-rilis');
+
+    Route::get('/akun-opd/rencana-terbit/detail/{agenda_id}', [OpdRencanaTerbitController::class, 'detailRilis'])->name('opdrencana-terbit.detail');
+    Route::put('/akun-opd/rencana-terbit/detail/{agenda_id}', [OpdRencanaTerbitController::class, 'updateRilis'])->name('opdrencana-terbit.update-rilis');
 });
 
-// Menambahkan rute untuk mencatat pengunjung
+// Mencatat & mengambil statistik pengunjung
 Route::post('/log-page-view', [VisitorController::class, 'logPageView']);
-
-// Menambahkan rute untuk mengambil statistik pengunjung
 Route::get('/visitor-data', [VisitorController::class, 'getVisitorCounts']);
-
-// Route::get('/data-dasar/badan-pusat-statistik', [WebApiBPSController::class, 'index'])->name('web-datadasar.index');

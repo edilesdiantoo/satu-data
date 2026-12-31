@@ -1,422 +1,988 @@
 @extends('website-view.layout.layout')
-@section('title', 'Datasets')
+@section('title', 'Dokumentasi API - ' . $api->judul)
 @section('main')
+    <style>
+        /* =========================================================
+               BREADCRUMB & BASE
+               ========================================================= */
+        .breadcrumbs {
+            padding: 14px 0 !important;
+            min-height: auto !important;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+        }
 
-    <div class="njs-sticky-side body-append image_button_cover placement-right now-show">
-        <a href="#" target="blank_" rel="noopener noreferrer" data-bs-toggle="modal"
-            data-bs-target="#feedback_modal">Feedback <i class="bi bi-envelope-paper-fill"></i>
-        </a>
-    </div>
+        .breadcrumbs h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 0 !important;
+        }
+
+        .breadcrumbs ol {
+            font-size: 12.5px;
+            margin-bottom: 0 !important;
+            flex-wrap: wrap;
+        }
+
+        .apid-page-wrapper {
+            background:
+                radial-gradient(circle at 92% 4%, rgba(26, 66, 169, 0.045) 0%, transparent 38%),
+                radial-gradient(circle at 8% 18%, rgba(245, 158, 11, 0.04) 0%, transparent 32%),
+                var(--jdac-bg-soft, #f6f8fc);
+            padding: 32px 0 72px;
+            min-height: 70vh;
+        }
+
+        /* =========================================================
+               MASTHEAD / HEADER INFORMASI DATASET API
+               ========================================================= */
+        .apid-masthead {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 22px;
+            padding: 30px 32px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.03),
+                0 12px 32px -18px rgba(7, 25, 82, 0.14);
+        }
+
+        .apid-masthead::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #071952 0%, #1a42a9 62%, #f59e0b 100%);
+        }
+
+        .apid-masthead::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 240px;
+            height: 100%;
+            background-image: radial-gradient(rgba(26, 66, 169, 0.08) 1px, transparent 1px);
+            background-size: 16px 16px;
+            mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.65), transparent);
+            -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.65), transparent);
+            pointer-events: none;
+        }
+
+        .apid-masthead-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .apid-badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .apid-method-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 4px 12px;
+            border-radius: 50px;
+            background: #071952;
+            color: #fbbf24;
+            text-transform: uppercase !important;
+        }
+
+        .apid-access-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 50px;
+            text-transform: uppercase !important;
+        }
+
+        .apid-access-public {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .apid-access-private {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .apid-format-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 50px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            text-transform: none !important;
+        }
+
+        .apid-sektor-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 50px;
+            background: #eef4ff;
+            color: var(--jdac-blue, #1a42a9);
+            text-transform: none !important;
+        }
+
+        .apid-sektor-pill::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--jdac-blue, #1a42a9);
+        }
+
+        .apid-title {
+            font-size: clamp(1.38rem, 2.4vw, 1.9rem);
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 16px;
+            text-wrap: balance;
+        }
+
+        .apid-meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            font-size: 13px;
+            color: #475569;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .apid-meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .apid-meta-item i {
+            color: #d97706;
+            font-size: 15px;
+        }
+
+        .apid-description {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #eef2f6;
+            font-size: 14px;
+            line-height: 1.75;
+            color: #334155;
+        }
+
+        .apid-description p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* =========================================================
+               SECTION CARDS
+               ========================================================= */
+        .apid-card {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.03),
+                0 10px 28px -18px rgba(7, 25, 82, 0.14);
+        }
+
+        .apid-card-header {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .apid-card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--jdac-navy, #071952);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .apid-card-title::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            border-radius: 4px;
+            background: var(--jdac-gold, #f59e0b);
+            display: inline-block;
+        }
+
+        .apid-card-body {
+            padding: 24px;
+        }
+
+        /* =========================================================
+               ENDPOINT & AUTENTIKASI
+               ========================================================= */
+        .apid-endpoint-bar {
+            display: flex;
+            align-items: stretch;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .apid-endpoint-method {
+            background: #071952;
+            color: #fbbf24;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            font-weight: 800;
+            padding: 0 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.6px;
+            flex-shrink: 0;
+        }
+
+        .apid-endpoint-input {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            color: #0f172a;
+            padding: 12px 14px;
+            min-width: 0;
+        }
+
+        .apid-endpoint-actions {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            flex-shrink: 0;
+        }
+
+        .btn-apid-primary {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            text-decoration: none;
+            text-transform: none !important;
+            transition: opacity 0.18s ease;
+        }
+
+        .btn-apid-primary:hover {
+            color: #ffffff;
+            opacity: 0.92;
+        }
+
+        .btn-apid-success {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            text-decoration: none;
+            text-transform: none !important;
+            transition: background-color 0.18s ease;
+        }
+
+        .btn-apid-success:hover {
+            background: #15803d;
+            color: #ffffff;
+        }
+
+        .apid-bearer-note {
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 12.5px;
+            color: #475569;
+            word-break: break-all;
+        }
+
+        .apid-info-banner {
+            background: #eef4ff;
+            border: 1px solid #dbe6ff;
+            border-left: 4px solid var(--jdac-blue, #1a42a9);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .apid-guest-banner {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .apid-private-banner {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid #f59e0b;
+            border-radius: 12px;
+            padding: 16px 18px;
+            font-size: 13.5px;
+            color: #78350f;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* =========================================================
+               TABS & CODE BLOCKS
+               ========================================================= */
+        .apid-nav-pills {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .apid-nav-pills::-webkit-scrollbar {
+            display: none;
+        }
+
+        .apid-nav-pills .nav-link {
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            background: transparent;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: none !important;
+            transition: all 0.18s ease;
+        }
+
+        .apid-nav-pills .nav-link:hover {
+            background: #eef2f6;
+            color: var(--jdac-navy, #071952);
+        }
+
+        .apid-nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px -4px rgba(26, 66, 169, 0.45);
+        }
+
+        .code-shell {
+            background: #0b1220;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+
+        .code-shell-header {
+            background: #111b2e;
+            border-bottom: 1px solid #1e293b;
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .code-lang-label {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-dots {
+            display: inline-flex;
+            gap: 5px;
+        }
+
+        .code-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .code-copy-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            text-transform: none !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .code-copy-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+        }
+
+        .code-shell pre {
+            margin: 0;
+            padding: 18px 20px;
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            overflow-x: auto;
+        }
+
+        .code-shell pre.json-pre {
+            color: #7dd3fc;
+            max-height: 480px;
+            overflow: auto;
+        }
+
+        /* =========================================================
+               TABEL STRUKTUR FIELD
+               ========================================================= */
+        .schema-table-wrap {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow-x: auto;
+        }
+
+        .schema-table {
+            margin: 0;
+            width: 100%;
+        }
+
+        .schema-table thead {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+        }
+
+        .schema-table thead th {
+            background: transparent !important;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 12px 16px;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .schema-table tbody td {
+            padding: 11px 16px;
+            font-size: 13px;
+            color: #1e293b;
+            border-color: #eef2f6;
+            vertical-align: middle;
+        }
+
+        .schema-table tbody tr:hover td {
+            background: #eef4ff;
+        }
+
+        /* =========================================================
+               RESPONSIVE MOBILE
+               ========================================================= */
+        @media (max-width: 767.98px) {
+            .apid-page-wrapper {
+                padding: 20px 0 48px;
+            }
+
+            .apid-masthead {
+                padding: 22px 18px;
+                border-radius: 18px;
+            }
+
+            .apid-masthead::after {
+                display: none;
+            }
+
+            .apid-card-header {
+                padding: 14px 16px;
+            }
+
+            .apid-card-body {
+                padding: 18px 16px;
+            }
+
+            .apid-endpoint-bar {
+                flex-direction: column;
+            }
+
+            .apid-endpoint-method {
+                padding: 8px 14px;
+                justify-content: flex-start;
+            }
+
+            .apid-endpoint-actions {
+                width: 100%;
+                border-top: 1px solid #cbd5e1;
+            }
+
+            .apid-endpoint-actions>* {
+                flex: 1;
+            }
+
+            .apid-guest-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .apid-guest-banner a {
+                width: 100%;
+            }
+        }
+    </style>
+
+    @php
+        $displayToken = $currentUser && $canAccessApi ? $userToken : 'API_TOKEN_OPD_ANDA';
+        $opdLabel = $opd->nama_opd ?? ($dataset->nama_opd ?? '-');
+        $updatedLabel = $api->updated_at ? $api->updated_at->format('d M Y') : '-';
+
+        $curlCode = "curl -X GET \"{$api->endpoint_url}\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {$displayToken}\"";
+        $phpCode = "\$response = \\Illuminate\\Support\\Facades\\Http::withToken('{$displayToken}')\n    ->acceptJson()\n    ->get('{$api->endpoint_url}');\n\n\$result = \$response->json();\n\$rows   = \$result['data'] ?? [];";
+        $jsCode = "fetch('{$api->endpoint_url}', {\n  method: 'GET',\n  headers: {\n    'Accept': 'application/json',\n    'Authorization': 'Bearer {$displayToken}'\n  }\n})\n  .then(res => res.json())\n  .then(json => console.log(json.data));";
+        $pythonCode = "import requests\n\nurl = \"{$api->endpoint_url}\"\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer {$displayToken}\"\n}\n\nresponse = requests.get(url, headers=headers)\ndata = response.json().get(\"data\", [])";
+        $jsonPreview = json_encode($samplePayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    @endphp
+
     <main id="main">
-        <?php
-        // replace non letter or digits by divider
-        $text = preg_replace('~[^\pL\d]+~u', '-', $data->judul);
-        
-        // transliterate
-        $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
-        
-        // remove unwanted characters
-        $text = preg_replace('~[^-\w]+~', '', $text);
-        
-        // trim
-        $text = trim($text, '-');
-        
-        // remove duplicate divider
-        $text = preg_replace('~-+~', '-', $text);
-        
-        // lowercase
-        $text = strtolower($text);
-        ?>
         <!-- ======= Breadcrumbs Section ======= -->
         <section class="breadcrumbs">
             <div class="container">
-
-                <div class="d-flex justify-content-between align-items-center">
-                    <h2>Datasets</h2>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h2>Dokumentasi REST API</h2>
                     <ol>
-                        <li><a href="/">Home</a></li>
-                        <li><a href="{{ route('web-datasets.index') }}">Statistik Sektoral</a></li>
-                        <li>{{ $data->opd->nama_opd }}</li>
+                        <li><a href="{{ route('home') }}">Beranda</a></li>
+                        <li><a href="{{ route('web-datasets-api.index') }}">Statistik API Sektoral</a></li>
+                        <li>Detail API</li>
                     </ol>
                 </div>
-
             </div>
         </section><!-- End Breadcrumbs Section -->
-        <section class="inner-page">
+
+        <section class="apid-page-wrapper">
             <div class="container">
-                <div class="section-title" data-aos="fade-up">
-                    <h2>Datasets</h2>
+                {{-- 1. Masthead Informasi Dataset API --}}
+                <div class="apid-masthead">
+                    <div class="apid-masthead-inner">
+                        <div class="apid-badge-row">
+                            <span class="apid-method-pill">
+                                <i class="bi bi-code-slash"></i> GET
+                            </span>
+
+                            @if ($api->sifat_datasets === 'PUBLIK')
+                                <span class="apid-access-pill apid-access-public">
+                                    <i class="bi bi-globe2"></i> PUBLIK
+                                </span>
+                            @else
+                                <span class="apid-access-pill apid-access-private">
+                                    <i class="bi bi-lock-fill"></i> PRIVATE
+                                </span>
+                            @endif
+
+                            <span class="apid-format-pill">application/json</span>
+
+                            @if ($api->sektor)
+                                <span class="apid-sektor-pill">{{ $api->sektor->nama_sektor }}</span>
+                            @endif
+                        </div>
+
+                        <h1 class="apid-title">{{ $api->judul }}</h1>
+
+                        <div class="apid-meta-grid">
+                            <span class="apid-meta-item">
+                                <i class="bi bi-buildings"></i>
+                                <span><strong>Produsen Data:</strong> {{ $opdLabel }}</span>
+                            </span>
+                            <span class="apid-meta-item">
+                                <i class="bi bi-calendar3"></i>
+                                <span><strong>Tahun:</strong> {{ $dataset->tahun_datasets ?? '-' }}</span>
+                            </span>
+                            <span class="apid-meta-item">
+                                <i class="bi bi-table"></i>
+                                <span><strong>Total Baris:</strong> {{ number_format($totalRows) }} data</span>
+                            </span>
+                            <span class="apid-meta-item">
+                                <i class="bi bi-clock-history"></i>
+                                <span><strong>Diperbarui:</strong> {{ $updatedLabel }}</span>
+                            </span>
+                        </div>
+
+                        @if (!empty($dataset->deskripsi))
+                            <div class="apid-description">
+                                {!! $dataset->deskripsi !!}
+                            </div>
+                        @endif
+                    </div>
                 </div>
-                @if (\Session::has('success'))
-                    <div class="col-md-12">
-                        <div class="alert alert-success">
-                            <ul>
-                                <li>{!! \Session::get('success') !!}</li>
-                            </ul>
-                        </div>
+
+                {{-- 2. Kotak Endpoint & Autentikasi OPD --}}
+                <div class="apid-card">
+                    <div class="apid-card-header">
+                        <h2 class="apid-card-title">Endpoint & Autentikasi Akses</h2>
                     </div>
-                @elseif(\Session::has('danger'))
-                    <div class="col-md-12">
-                        <div class="alert alert-danger">
-                            <ul>
-                                <li>{!! \Session::get('danger') !!}</li>
-                            </ul>
-                        </div>
-                    </div>
-                @endif
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4 text-center">
-                                    <div class="mt-4">
-                                        @if ($opd->gambar ?? null)
-                                            <img src="{{ asset('assets/opd/' . $opd->gambar) }}" class="img-thumbnail"
-                                                alt="logo" style="max-width: 300px;border:0;">
-                                        @else
-                                            <img src="{{ asset('assets/opd/default.jpg') }}" class="img-thumbnail"
-                                                alt="logo" style="max-width: 300px;">
-                                        @endif
-                                        <br>
-                                        <a href="{{ route('organisasi.informasi') }}?judul={{ $data->opd->nama_opd }}"
-                                            class="text-uppercase fw-bolder text-dark">{{ $data->opd->nama_opd }}</a>
-                                    </div>
-                                    <h6 class="card-subtitle mb-2 mt-3 text-body-secondary">
-                                        <span style="margin-right: 20px;"><i class='bx bx-calendar'></i>
-                                            {{ $data->created_at->format('d M Y') }}</span>
-                                    </h6>
-                                    <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-success dropdown-toggle"
-                                                data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 12px">
-                                                Unduh Datasets
-                                            </button>
-                                            <ul class="dropdown-menu">
-                                                <li><a class="dropdown-item"
-                                                        href="{{ route('web-datasets-api.download', [$data->id, $text]) }}">Excel</a>
-                                                </li>
-                                                {{-- <li><a class="dropdown-item"
-                                                        href="{{ route('web-datasets.downloadCsv', [$data->id, $text]) }}">CSV</a>
-                                                </li> --}}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    <div class="btn-group" role="group" aria-label="Button group to open share modal">
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-secondary rounded" data-bs-toggle="modal"
-                                                data-bs-target="#share_modal" style="font-size: 12px"><i
-                                                    class="bi bi-share"></i> Bagikan</button>
-                                        </div>
+                    <div class="apid-card-body">
+                        @auth
+                            @if ($canAccessApi)
+                                <div class="apid-info-banner">
+                                    <i class="bi bi-check-circle-fill text-primary fs-5"></i>
+                                    <div>
+                                        Login terdeteksi sebagai <strong>{{ $currentUser->name }}</strong>. Gunakan URL Endpoint
+                                        bertoken di bawah ini untuk integrasi aplikasi OPD Anda.
                                     </div>
                                 </div>
-                                <div class="col-md-8">
-                                    <h4 class="mt-3">{{ $data->judul }}</h4>
-                                    <p><?php echo $datasets['data']['deskripsi']; ?>
-                                        <br>
-                                        <i>
-                                            (Sumber : {{ $data->opd->nama_opd }},
-                                            {{ $datasets['data']['tahun_datasets'] }} )
-                                        </i>
-                                    </p>
-                                    @for ($i = 0; $i < count($datasets['data']['tags']); $i++)
-                                        <span class="badge text-bg-secondary">#{{ $datasets['data']['tags'][$i] }}</span>
-                                    @endfor
+
+                                <label for="endpoint-url-input" class="form-label fw-bold small text-uppercase text-muted mb-2">
+                                    URL Endpoint REST API (Sudah Termasuk API Token)
+                                </label>
+                                <div class="apid-endpoint-bar">
+                                    <span class="apid-endpoint-method">GET</span>
+                                    <input type="text" id="endpoint-url-input" class="form-control apid-endpoint-input"
+                                        value="{{ $endpointWithAuth }}" readonly>
+                                    <div class="apid-endpoint-actions">
+                                        <button type="button" class="btn-apid-primary"
+                                            onclick="copyFromInput('endpoint-url-input', this)">
+                                            <i class="bi bi-clipboard"></i><span>Salin URL</span>
+                                        </button>
+                                        <a href="{{ $endpointWithAuth }}" target="_blank" rel="noopener noreferrer"
+                                            class="btn-apid-success">
+                                            <i class="bi bi-box-arrow-up-right"></i><span>Buka JSON</span>
+                                        </a>
+                                    </div>
                                 </div>
 
-                                <div class="col-md-12">
-                                    <div class="card-body">
-                                        <nav class="mt-3">
-                                            <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                                                <button class="nav-link fw-bolder active" id="nav-home-tab"
-                                                    data-bs-toggle="tab" data-bs-target="#nav-home" type="button"
-                                                    role="tab" aria-controls="nav-home"
-                                                    aria-selected="true">Tabel</button>
-                                                <button class="nav-link fw-bolder" id="nav-profile-tab" data-bs-toggle="tab"
-                                                    data-bs-target="#nav-profile" type="button" role="tab"
-                                                    aria-controls="nav-profile" aria-selected="false">Metadata</button>
-                                            </div>
-                                        </nav>
-                                        <style>
-                                            .hero.hero-bg-image {
-                                                background-position: center;
-                                                background-size: cover;
-                                            }
-
-                                            .hero {
-                                                border-radius: 3px;
-                                                padding: 55px;
-                                                display: flex;
-                                                justify-content: center;
-                                                flex-direction: column;
-                                                position: relative;
-                                            }
-
-                                            .hero .hero-inner {
-                                                position: relative;
-                                                z-index: 1;
-                                            }
-
-                                            .hero p {
-                                                margin-bottom: 0;
-                                                font-size: 16px;
-                                                letter-spacing: 0.3px;
-                                            }
-
-                                            .lead {
-                                                line-height: 34px;
-                                            }
-
-                                            .lead {
-                                                font-size: 1.25rem;
-                                                font-weight: 300;
-                                            }
-
-                                            .status-align-right {
-                                                padding-left: 50px;
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover.placement-right {
-                                                right: 0;
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover {
-                                                position: fixed;
-                                                top: 50%;
-                                                box-shadow: none;
-                                                z-index: 99999;
-                                                transition: transform .3s cubic-bezier(0, 0, 0, 1);
-                                                -webkit-transition: -webkit-transform .3s cubic-bezier(0, 0, 0, 1);
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover.placement-right.now-show a {
-                                                transform: translate3d(4px, 0, 0) rotate(-90deg);
-                                                -webkit-transform: translate3d(4px, 0, 0) rotate(-90deg);
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover.placement-right a {
-                                                border-radius: 3px 3px 0 0;
-                                                transform: translate3d(200%, 0, 0) rotate(-90deg);
-                                                -webkit-transform: translate3d(200%, 0, 0) rotate(-90deg);
-                                                transform-origin: 100% 100%;
-                                                -webkit-transform-origin: 100% 100%;
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover a {
-                                                padding: 6px 15px 12px;
-                                                font-size: 18px;
-                                                font-weight: 700;
-                                                display: inline-block;
-                                                position: relative;
-                                                transition: transform .3s;
-                                                -webkit-transition: -webkit-transform .3s;
-                                                background-color: #FF7602;
-                                                color: white;
-                                                font-weight: 100;
-                                                top: -106.5px;
-                                                box-shadow: 10px 10px rgb(75, 78, 79);
-                                                font-family: 'Arial';
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover a:hover {
-                                                background-color: white;
-                                                color: black;
-                                                border: 2px solid #acacac;
-                                            }
-                                        </style>
-
-                                        <div class="tab-content" id="nav-tabContent">
-                                            <div class="tab-pane fade show active" id="nav-home" role="tabpanel"
-                                                aria-labelledby="nav-home-tab" tabindex="0">
-                                                <div class="table-responsive mt-3">
-                                                    <table class="table table-striped" id="table-3">
-                                                        <thead class="text-white text-lowercase"
-                                                            style="background-color: #1a42a9; font-size:14px">
-                                                            <tr>
-                                                                <?php
-                                                                $kode_kab_kota = false;
-                                                                $kode_kec = false;
-                                                                $kode_keldes = false;
-                                                                ?>
-                                                                @for ($i = 0; $i < count($datasets['table']['header']); $i++)
-                                                                    @if ($datasets['table']['header'][$i] == 'id')
-                                                                        <Th>id</Th>
-                                                                    @elseif($datasets['table']['header'][$i] == 'kode_kabupaten_kota')
-                                                                        <?php $kode_kab_kota = $i; ?>
-                                                                        <th>kode_kabupaten_kota</th>
-                                                                        <th>nama_kabupaten_kota</th>
-                                                                    @elseif($datasets['table']['header'][$i] == 'kode_kecamatan')
-                                                                        <?php $kode_kec = $i; ?>
-                                                                        <th>kode_kecamatan</th>
-                                                                        <th>nama_kecamatan</th>
-                                                                    @elseif($datasets['table']['header'][$i] == 'kode_kelurahan_desa')
-                                                                        <?php $kode_keldes = $i; ?>
-                                                                        <th>kode_kelurahan_desa </th>
-                                                                        <th>nama_kelurahan_desa</th>
-                                                                    @else
-                                                                        <th>{{ $datasets['table']['header'][$i] }}</th>
-                                                                    @endif
-                                                                @endfor
-                                                            </tr>
-                                                        </thead>
-
-                                                        <tbody>
-                                                            @foreach ($values as $row)
-                                                                <tr>
-                                                                    @foreach ($row as $index => $column)
-                                                                        @if ($kode_kab_kota == $index && $kode_kab_kota !== false)
-                                                                            @php
-                                                                                $wilayah = App\Http\Controllers\WebController\WilayahController::wilayah(
-                                                                                    $column,
-                                                                                );
-                                                                            @endphp
-                                                                            <td>{{ $wilayah->kode ?? '-' }}</td>
-                                                                            <td>{{ $wilayah->nama ?? '-' }}</td>
-                                                                        @elseif ($kode_kec == $index && $kode_kec !== false)
-                                                                            @php
-                                                                                $wilayah = App\Http\Controllers\WebController\WilayahController::wilayah(
-                                                                                    $column,
-                                                                                );
-                                                                            @endphp
-                                                                            <td>{{ $wilayah->kode ?? '-' }}</td>
-                                                                            <td>{{ $wilayah->nama ?? '-' }}</td>
-                                                                        @elseif ($kode_keldes == $index && $kode_keldes !== false)
-                                                                            @php
-                                                                                $wilayah = App\Http\Controllers\WebController\WilayahController::wilayah(
-                                                                                    $column,
-                                                                                );
-                                                                            @endphp
-                                                                            <td>{{ $wilayah->kode ?? '-' }}</td>
-                                                                            <td>{{ $wilayah->nama ?? '-' }}</td>
-                                                                        @else
-                                                                            <td>{{ $column }}</td>
-                                                                        @endif
-                                                                    @endforeach
-                                                                </tr>
-                                                            @endforeach
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                            <div class="tab-pane fade" id="nav-profile" role="tabpanel"
-                                                aria-labelledby="nav-profile-tab" tabindex="0">
-                                                <h5 class="card-title mt-3 mb-3 ml-3 bolder">Meta Datasets</h5>
-                                                <div class="table table-responsive">
-                                                    <table class="table table-striped">
-                                                        <tbody>
-                                                            <tr>
-                                                                <th scope="row">Datasets Diperbarui</th>
-                                                                <td>:</td>
-                                                                <td>{{ $data->updated_at->format('d F Y') }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Datasets Dibuat</th>
-                                                                <td>:</td>
-                                                                <td>{{ $data->created_at->format('d F Y') }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Walidata</th>
-                                                                <td>:</td>
-                                                                <td>Dinas Komunikasi dan Informatika Provinsi Jambi</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Pengukuran Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['pengukuran_datasets'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Tingkat Penyajian Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['tingkat_penyajian_datasets'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Cakupan Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['cakupan_datasets'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Bidang</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['bidang'] ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Penanggung Jawab</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['penganggung_jawab'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Kontak Produsen</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['kontak_produsen'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Kode Indikator</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['kode_indikator'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Bidang Urusan</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['bidang_urusan'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Satuan Dataset</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['satuan_datasets'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Frekuensi Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['frekuensi_datasets'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Dimensi Dataset</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['metadata']['dimensi_datasets'] ?? '-' }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Produsen Data</th>
-                                                                <td>:</td>
-                                                                <td>{{ $data->opd->nama_opd }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Judul Kegiatan</th>
-                                                                <td>:</td>
-                                                                <td>{{ $data->judul }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Dataset Diupload</th>
-                                                                <td>:</td>
-                                                                <td>{{ $data->created_at->format('d M Y') }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Tahun Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets['data']['tahun_datasets'] }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Metadata (Ms-Kegiatan, Ms-Variabel dan Ms-indikator)
-                                                                </th>
-                                                                <td>:</td>
-                                                                <td> <a href="{{ $datasets['metadata']['metadata'] }}"
-                                                                        target="_blank">Download
-                                                                        Metadata</a></td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
+                                <div class="apid-bearer-note">
+                                    <strong class="text-dark">Opsi Header Bearer:</strong> URL dasar
+                                    <code>{{ $api->endpoint_url }}</code> juga dapat dipanggil dengan header
+                                    <code>Authorization: Bearer {{ $userToken }}</code>
+                                </div>
+                            @else
+                                <div class="apid-private-banner">
+                                    <i class="bi bi-lock-fill fs-4 text-warning"></i>
+                                    <div>
+                                        <strong>Akses Terbatas (PRIVATE):</strong> Dataset API ini bersifat
+                                        <strong>PRIVATE</strong>
+                                        dan hanya dapat ditarik oleh akun
+                                        <strong>{{ $opd->nama_opd ?? 'OPD Pemilik Data' }}</strong>.
                                     </div>
+                                </div>
+                            @endif
+                        @else
+                            <label for="endpoint-base-input" class="form-label fw-bold small text-uppercase text-muted mb-2">
+                                URL Endpoint Dasar
+                            </label>
+                            <div class="apid-endpoint-bar">
+                                <span class="apid-endpoint-method">GET</span>
+                                <input type="text" id="endpoint-base-input" class="form-control apid-endpoint-input"
+                                    value="{{ $api->endpoint_url }}" readonly>
+                                <div class="apid-endpoint-actions">
+                                    <button type="button" class="btn-apid-primary"
+                                        onclick="copyFromInput('endpoint-base-input', this)">
+                                        <i class="bi bi-clipboard"></i><span>Salin</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="apid-guest-banner">
+                                <div class="small text-secondary d-flex align-items-center gap-2">
+                                    <i class="bi bi-shield-lock-fill text-primary fs-5"></i>
+                                    <span>
+                                        Layanan <strong>REST API JSON</strong> mewajibkan autentikasi akun <strong>OPD
+                                            terdaftar</strong> untuk memperoleh <code>API Token</code>.
+                                    </span>
+                                </div>
+                                <a href="{{ route('login') }}" class="btn-apid-primary rounded-pill px-4">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login Akun OPD
+                                </a>
+                            </div>
+                        @endauth
+                    </div>
+                </div>
+
+                {{-- 3. Contoh Kode Integrasi --}}
+                <div class="apid-card">
+                    <div class="apid-card-header">
+                        <h2 class="apid-card-title">Contoh Integrasi Kode</h2>
+                        <ul class="nav nav-pills apid-nav-pills" id="codeTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-curl"
+                                    type="button" role="tab">
+                                    cURL
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-php" type="button"
+                                    role="tab">
+                                    PHP / Laravel
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-js" type="button"
+                                    role="tab">
+                                    JavaScript
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-python"
+                                    type="button" role="tab">
+                                    Python
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="apid-card-body">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="tab-curl" role="tabpanel">
+                                <div class="code-shell">
+                                    <div class="code-shell-header">
+                                        <span class="code-lang-label">
+                                            <span class="code-dots">
+                                                <span style="background:#ef4444;"></span>
+                                                <span style="background:#f59e0b;"></span>
+                                                <span style="background:#22c55e;"></span>
+                                            </span>
+                                            bash / cURL
+                                        </span>
+                                        <button type="button" class="code-copy-btn"
+                                            onclick="copyFromElement('code-curl', this)">
+                                            <i class="bi bi-clipboard"></i><span>Salin Kode</span>
+                                        </button>
+                                    </div>
+                                    <pre><code id="code-curl">{{ $curlCode }}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="tab-php" role="tabpanel">
+                                <div class="code-shell">
+                                    <div class="code-shell-header">
+                                        <span class="code-lang-label">
+                                            <span class="code-dots">
+                                                <span style="background:#ef4444;"></span>
+                                                <span style="background:#f59e0b;"></span>
+                                                <span style="background:#22c55e;"></span>
+                                            </span>
+                                            PHP / Laravel
+                                        </span>
+                                        <button type="button" class="code-copy-btn"
+                                            onclick="copyFromElement('code-php', this)">
+                                            <i class="bi bi-clipboard"></i><span>Salin Kode</span>
+                                        </button>
+                                    </div>
+                                    <pre><code id="code-php">{{ $phpCode }}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="tab-js" role="tabpanel">
+                                <div class="code-shell">
+                                    <div class="code-shell-header">
+                                        <span class="code-lang-label">
+                                            <span class="code-dots">
+                                                <span style="background:#ef4444;"></span>
+                                                <span style="background:#f59e0b;"></span>
+                                                <span style="background:#22c55e;"></span>
+                                            </span>
+                                            JavaScript (Fetch)
+                                        </span>
+                                        <button type="button" class="code-copy-btn"
+                                            onclick="copyFromElement('code-js', this)">
+                                            <i class="bi bi-clipboard"></i><span>Salin Kode</span>
+                                        </button>
+                                    </div>
+                                    <pre><code id="code-js">{{ $jsCode }}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="tab-python" role="tabpanel">
+                                <div class="code-shell">
+                                    <div class="code-shell-header">
+                                        <span class="code-lang-label">
+                                            <span class="code-dots">
+                                                <span style="background:#ef4444;"></span>
+                                                <span style="background:#f59e0b;"></span>
+                                                <span style="background:#22c55e;"></span>
+                                            </span>
+                                            Python (requests)
+                                        </span>
+                                        <button type="button" class="code-copy-btn"
+                                            onclick="copyFromElement('code-python', this)">
+                                            <i class="bi bi-clipboard"></i><span>Salin Kode</span>
+                                        </button>
+                                    </div>
+                                    <pre><code id="code-python">{{ $pythonCode }}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 4. Preview Respons JSON & Struktur Kolom Data --}}
+                <div class="apid-card mb-0">
+                    <div class="apid-card-header">
+                        <ul class="nav nav-pills apid-nav-pills" id="previewTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-json-preview"
+                                    type="button" role="tab">
+                                    <i class="bi bi-braces"></i> Preview Respons JSON
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-schema"
+                                    type="button" role="tab">
+                                    <i class="bi bi-list-ul"></i> Struktur Field Data ({{ count($columns) }} kolom)
+                                </button>
+                            </li>
+                        </ul>
+
+                        @if ($currentUser && $canAccessApi)
+                            <button type="button" class="btn-apid-success rounded-pill px-3 py-2" id="btn-live-test"
+                                onclick="runLiveApiTest()">
+                                <i class="bi bi-play-fill"></i><span>Jalankan Live Test API</span>
+                            </button>
+                        @endif
+                    </div>
+
+                    <div class="apid-card-body">
+                        <div class="tab-content">
+                            {{-- Tab Preview JSON --}}
+                            <div class="tab-pane fade show active" id="tab-json-preview" role="tabpanel">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <small class="text-muted" id="json-preview-label">
+                                        Menampilkan sampel 5 baris pertama dari total {{ number_format($totalRows) }} baris
+                                        data:
+                                    </small>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-success rounded-pill px-3 py-1" id="json-status-badge">200
+                                            OK</span>
+                                    </div>
+                                </div>
+
+                                <div class="code-shell">
+                                    <div class="code-shell-header">
+                                        <span class="code-lang-label">
+                                            <span class="code-dots">
+                                                <span style="background:#ef4444;"></span>
+                                                <span style="background:#f59e0b;"></span>
+                                                <span style="background:#22c55e;"></span>
+                                            </span>
+                                            JSON Response
+                                        </span>
+                                        <button type="button" class="code-copy-btn"
+                                            onclick="copyFromElement('json-output', this)">
+                                            <i class="bi bi-clipboard"></i><span>Salin JSON</span>
+                                        </button>
+                                    </div>
+                                    <pre class="json-pre"><code id="json-output">{{ $jsonPreview }}</code></pre>
+                                </div>
+                            </div>
+
+                            {{-- Tab Struktur Field --}}
+                            <div class="tab-pane fade" id="tab-schema" role="tabpanel">
+                                <div class="schema-table-wrap">
+                                    <table class="table table-striped table-hover schema-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 64px;">No</th>
+                                                <th>Nama Key / Field JSON</th>
+                                                <th>Tipe</th>
+                                                <th>Lokasi di Respons</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse ($columns as $col)
+                                                <tr>
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td><code class="fw-semibold">{{ $col }}</code></td>
+                                                    <td>
+                                                        <span
+                                                            class="badge bg-light text-dark border rounded-pill px-2 py-1">
+                                                            string / number
+                                                        </span>
+                                                    </td>
+                                                    <td><code>data[].{{ $col }}</code></td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="4" class="text-center text-muted py-4">
+                                                        Struktur kolom tabel belum tersedia.
+                                                    </td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -424,234 +990,98 @@
                 </div>
             </div>
         </section>
-    </main>
-    <!-- End #main -->
+    </main><!-- End #main -->
 
-    <!-- FeedBack Modal -->
-    <div class="modal fade" id="feedback_modal" tabindex="-1" aria-labelledby="feedback_modalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="feedback_modalLabel">Feedback Form</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form action="{{ route('web-datasets.ulasan', $data->id) }}" method="post">
-                        @csrf
-                        <div class="mb-3">
-                            <label for="exampleFormControlInput1" class="form-label fw-bold">Seberapa besar Anda ingin
-                                merekomendasikan Open Data Provinsi Jambi kepada orang lain?</label>
-                            <select class="form-select" name="question1" aria-label="Default select example" required>
-                                <option value="" selected>== Pilih Salah Satu ==</option>
-                                <option value="Sangat Merekomendasikan">Sangat Merekomendasikan</option>
-                                <option value="Cukup Merekomendasikan">Cukup Merekomendasikan</option>
-                                <option value="Tidak Merekomendasikan">Tidak Merekomendasikan</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="exampleFormControlInput1" class="form-label fw-bold">Apakah datasets ini sangat
-                                membantu?</label>
-                            <select class="form-select" name="question2" aria-label="Default select example" required>
-                                <option value="" selected>== Pilih Salah Satu ==</option>
-                                <option value="Sangat Membantu">Sangat Membantu</option>
-                                <option value="Cukup Membantu">Cukup Membantu</option>
-                                <option value="Tidak Membantu">Tidak Membantu</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="exampleFormControlInput1" class="form-label fw-bold">Berikan saran dan masukan
-                                Anda untuk
-                                Open Data Provinsi Jambi agar kami dapat memberikan layanan lebih baik lagi</label>
-                            <textarea name="saran" class="form-control" id="exampleFormControlInput1" cols="30" rows="5"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            {!! htmlFormSnippet() !!}
-                        </div>
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-success" type="submit">Kirim</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- End FeedBack Modal -->
-
-    <!-- Share Modal -->
-    <div class="modal fade" id="share_modal" tabindex="-1" aria-labelledby="share_modalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <!-- Modal Header -->
-                <div class="modal-header">
-                    <h5 class="modal-title" id="share_modalLabel">Bagikan</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <!-- Modal Body -->
-                <div class="modal-body">
-                    <!-- Share Link Section -->
-                    <div class="mb-3">
-                        <label for="share-url" class="form-label"
-                            style="text-align: left;"><strong>Tautan</strong></label>
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="share-url" style="font-size: 12px;"
-                                value="" readonly>
-                            <button class="btn" type="button" id="copy-url-btn"
-                                style="font-size: 12px; background-color: rgba(26,29,148,255); color: white; border: none;">Salin</button>
-                        </div>
-                        <div class="form-text text-success mt-1 d-none" id="copy-success">Tautan berhasil disalin</div>
-                    </div>
-
-                    <!-- Citation Section -->
-                    <div class="mb-3">
-                        <div class="mb-2 d-flex align-items-center">
-                            <label for="citation-format" class="form-label me-2"><strong>Kutipan</strong></label>
-                            <select class="form-select" id="citation-format" style="width: 20%; font-size: 11px;">
-                                <option value="apa" style="font-size: 12px;">APA</option>
-                                <option value="mla" style="font-size: 12px;">MLA</option>
-                                <option value="harvard" style="font-size: 12px;">Harvard</option>
-                            </select>
-                        </div>
-                        <div class="mt-2 p-2 border rounded">
-                            <p id="citation-text" class="mb-0" style="font-size: 14px">
-                                <!-- Initial APA Citation will be populated by JavaScript -->
-                            </p>
-                        </div>
-                        <button class="btn mt-2 w-100 ms-0" type="button" id="copy-cite-btn"
-                            style="font-size: 12px; background-color: rgba(26,29,148,255); color: white; border: none;">Salin
-                            Kutipan</button>
-                        <div class="form-text text-success mt-1 d-none" id="copy-success-citation">Kutipan berhasil
-                            disalin</div>
-                    </div>
-
-                    <!-- Social Media Share Section -->
-                    <div class="d-flex justify-content-center">
-                        <a href="#" id="facebook-share" target="_blank"
-                            style="text-align: center; text-decoration: none; width: 50px;" class="me-2">
-                            <img src="{{ asset('assets/img/socials/facebook.svg') }}" alt="Facebook"
-                                style="width: 48px; height: 48px;">
-                            <span style="font-size: 8px; color: black;">Facebook</span>
-                        </a>
-                        <a href="#" id="twitter-share" target="_blank"
-                            style="text-align: center; text-decoration: none; width: 50px;" class="me-2">
-                            <img src="{{ asset('assets/img/socials/twitter.svg') }}" alt="Facebook"
-                                style="width: 48px; height: 48px;">
-                            <span style="font-size: 8px; color: black;">Twitter</span>
-                        </a>
-                        <a href="#" id="whatsapp-share" target="_blank"
-                            style="text-align: center; text-decoration: none; width: 50px;" class="me-2">
-                            <img src="{{ asset('assets/img/socials/whatsapp.svg') }}" alt="Facebook"
-                                style="width: 48px; height: 48px;">
-                            <span style="font-size: 8px; color: black;">WhatsApp</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Populate the share URL with the current page's URL
-            const shareUrlInput = document.getElementById('share-url');
-            shareUrlInput.value = window.location.href;
+        function writeToClipboard(text, btn, tempLabel) {
+            const span = btn ? btn.querySelector('span') : null;
+            const icon = btn ? btn.querySelector('i') : null;
+            const prevLabel = span ? span.textContent : '';
+            const prevIcon = icon ? icon.className : '';
 
-            // Copy URL to clipboard
-            document.getElementById('copy-url-btn').addEventListener('click', function() {
-                const copyText = document.getElementById('share-url');
-                navigator.clipboard.writeText(copyText.value);
-                document.getElementById('copy-success').classList.remove('d-none');
+            const showDone = () => {
+                if (span) span.textContent = tempLabel || 'Tersalin!';
+                if (icon) icon.className = 'bi bi-check2';
                 setTimeout(() => {
-                    document.getElementById('copy-success').classList.add('d-none');
-                }, 2000);
-            });
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const citationText = document.getElementById('citation-text');
-            const citationFormat = document.getElementById('citation-format');
-            const currentDate = new Date().toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
-            const currentDate2 = new Date().toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
-            // Pass the updated_at date from the dataset to JavaScript
-            const updatedAt = "{{ $data->updated_at }}"; // Assuming you are using Laravel
-            const updatedAtDate = new Date(updatedAt); // Convert the date string to a Date object
-
-            // Format the updated_at date to "DD Month YYYY"
-            const options = {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
+                    if (span) span.textContent = prevLabel;
+                    if (icon) icon.className = prevIcon;
+                }, 1800);
             };
-            const options2 = {
-                year: 'numeric'
-            };
-            const formattedDate = updatedAtDate.toLocaleDateString('id-ID', options); // Format the date
-            const formattedDate2 = updatedAtDate.toLocaleDateString('id-ID', options2); // Format the date
 
-            const title = "{{ $data->judul }}";
-            const url = window.location.href;
-
-            // Function to update citation based on selected format
-            function updateCitation(format) {
-                let citation = '';
-
-                switch (format) {
-                    case 'apa':
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate}). <i>${title}</i>. Diakses Pada ${currentDate}, dari ${url}`;
-                        break;
-                    case 'mla':
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate}) .<i>${title}</i>. ${currentDate2}: ${url}.`;
-                        break;
-                    case 'harvard':
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate2}). <i>${title}</i> [Online]. Tersedia di: ${url}.`;
-                        break;
-                    default:
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate}). <i>${title}</i>. Retrieved from ${url}`;
-                }
-
-                citationText.innerHTML = citation;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(showDone).catch(() => fallbackCopy(text, showDone));
+            } else {
+                fallbackCopy(text, showDone);
             }
+        }
 
-            // Initial citation update to APA format on page load
-            updateCitation('apa');
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                onDone();
+            } catch (err) {}
+            document.body.removeChild(ta);
+        }
 
-            // Event listener to update citation when format is changed
-            citationFormat.addEventListener('change', function() {
-                updateCitation(this.value);
-            });
+        function copyFromInput(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            writeToClipboard(el.value, btn, 'Tersalin!');
+        }
 
-            // Copy citation text to clipboard
-            document.getElementById('copy-cite-btn').addEventListener('click', function() {
-                navigator.clipboard.writeText(citationText.innerText);
-                const copySuccessCitation = document.getElementById('copy-success-citation');
-                copySuccessCitation.classList.remove('d-none');
-                setTimeout(() => {
-                    copySuccessCitation.classList.add('d-none');
-                }, 2000);
-            });
-        });
+        function copyFromElement(elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            writeToClipboard(el.textContent, btn, 'Tersalin!');
+        }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const currentUrl = window.location.href; // Get the current page URL
+        @if ($currentUser && $canAccessApi)
+            function runLiveApiTest() {
+                const btn = document.getElementById('btn-live-test');
+                const output = document.getElementById('json-output');
+                const label = document.getElementById('json-preview-label');
+                const badge = document.getElementById('json-status-badge');
 
-            // Set the share links
-            document.getElementById('facebook-share').href =
-                `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`;
-            document.getElementById('twitter-share').href =
-                `https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}`;
-            document.getElementById('whatsapp-share').href =
-                `https://api.whatsapp.com/send?text=${encodeURIComponent(currentUrl)}`;
-        });
+                btn.disabled = true;
+                btn.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span><span>Mengambil data...</span>';
+
+                fetch(@json($api->endpoint_url), {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + @json($userToken)
+                        }
+                    })
+                    .then(async response => {
+                        badge.textContent = response.status + ' ' + response.statusText;
+                        badge.className = response.ok ?
+                            'badge bg-success rounded-pill px-3 py-1' :
+                            'badge bg-danger rounded-pill px-3 py-1';
+                        const data = await response.json();
+                        output.textContent = JSON.stringify(data, null, 2);
+                        label.textContent = 'Hasil Live Request langsung dari endpoint API (' + new Date()
+                            .toLocaleTimeString('id-ID') + '):';
+                    })
+                    .catch(err => {
+                        badge.textContent = 'Error';
+                        badge.className = 'badge bg-danger rounded-pill px-3 py-1';
+                        output.textContent = JSON.stringify({
+                            error: err.message
+                        }, null, 2);
+                    })
+                    .finally(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="bi bi-play-fill"></i><span>Jalankan Live Test API</span>';
+                    });
+            }
+        @endif
     </script>
 @endsection

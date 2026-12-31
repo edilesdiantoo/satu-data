@@ -22,99 +22,103 @@ class WebAgendaController extends Controller
     {
         // Validasi bulan dan tahun dari query string
         $validated = $request->validate([
-            'month' => 'nullable|integer|min:0|max:11',        // Pastikan bulan antara 0 dan 11
-            'year' => 'nullable|integer|min:1900|max:9999',   // Pastikan tahun valid
+            'month' => 'nullable|integer|min:0|max:11',
+            'year' => 'nullable|integer|min:1900|max:9999',
         ]);
 
-        // Jika Anda menerima input dari FullCalendar (melalui AJAX atau URL Query):
         $year = $request->input('year');
-        $month = $request->input('month'); // Ini adalah indeks 0-11 dari FullCalendar
+        $month = $request->input('month'); // Indeks 0-11 dari FullCalendar
 
-        // Tentukan nilai default:
-        if (empty($year) || empty($month)) {
+        // Tentukan nilai default tahun & bulan saat ini
+        if ($year === null || $month === null) {
             $now = Carbon::now();
-            $year = $now->year;
-            // Carbon::month mengembalikan 1-12 (Desember = 12).
-            // FullCalendar/Kode Anda menggunakan 0-11, jadi kita harus menguranginya 1.
-            $month = $now->month - 1; // Sekarang, $month = 11 (indeks Desember)
+            $year = $year ?? $now->year;
+            $month = $month ?? ($now->month - 1);
         }
 
-        // Mengambil data berdasarkan bulan dan tahun yang dipilih
+        // Mengambil data untuk kalender bulanan (events)
         $data = Datasets::selectRaw('DATE(created_at) as date, count(id) as count')
             ->whereYear('created_at', $year)
-            ->whereMonth('created_at', $month + 1)  // Menambahkan 1 karena MySQL bulan dimulai dari 1
+            ->whereMonth('created_at', $month + 1)
             ->groupBy('date')
             ->get();
 
-        // Mengambil data untuk menampilkan di tabel
-        $getMonth = Datasets::whereYear('created_at', $year)
-                            // ->whereMonth('created_at', $month + 1) // Menambahkan 1 karena bulan di MySQL mulai dari 1
-            ->get();
-
-        // Format data untuk kalender (events)
         $events = [];
         foreach ($data as $datum) {
             $events[] = [
                 'title' => $datum->count.' Kegiatan',
-                'start' => Carbon::parse($datum->date)->format('Y-m-d'), // Format tanggal yang sesuai
+                'start' => Carbon::parse($datum->date)->format('Y-m-d'),
             ];
         }
 
-        // Jika permintaan AJAX
+        // Query jadwal rilis per bulan dari tbl_agenda_datasets (gabung dengan tbl_datasets)
+        $agendaQuery = DB::table('tbl_agenda_datasets')
+            ->join('tbl_datasets', 'tbl_agenda_datasets.datasets_id', '=', 'tbl_datasets.id')
+            ->select(
+                'tbl_agenda_datasets.id',
+                'tbl_agenda_datasets.datasets_id',
+                DB::raw('COALESCE(tbl_agenda_datasets.judul_rilis, tbl_datasets.judul) as judul'),
+                'tbl_datasets.nama_opd',
+                'tbl_agenda_datasets.tanggal',
+                'tbl_agenda_datasets.bulan',
+                'tbl_agenda_datasets.tahun',
+                'tbl_agenda_datasets.status',
+                'tbl_agenda_datasets.status_verifikasi',
+                'tbl_agenda_datasets.created_at'
+            )
+            ->where('tbl_agenda_datasets.tahun', $year)
+            ->orderByRaw("FIELD(tbl_agenda_datasets.bulan, 'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember')")
+            ->orderByRaw('CAST(tbl_agenda_datasets.tanggal AS UNSIGNED) ASC');
+
+        // Jika permintaan AJAX (misalnya saat ganti tahun di tab List)
         if ($request->ajax()) {
-            $year = $request->input('year');
-            $month = $request->input('month');
+            $listAgenda = $agendaQuery->get();
 
-            $query = Datasets::whereYear('created_at', $year);
-            if ($request->has('month') && $request->input('month') !== null) {
-                $query->whereMonth('created_at', $month + 1);
-            }
+            $responseData = [];
+            foreach ($listAgenda as $row) {
+                $isTerbit = ($row->status == 1 && ($row->status_verifikasi ?? '') === 'APPROVED');
 
-            $getMonth = $query->get();
-
-            $data = [];
-            foreach ($getMonth as $event) {
-                // --- LOGIKA TAMBAHAN DISINI ---
-                // Cari apakah dataset ini terdaftar di agenda
-                $agenda = DB::table('tbl_agenda_datasets')
-                    ->where('datasets_id', $event->id)
-                    ->first();
-
-                $data[] = [
-                    'judul' => $event->judul,
-                    'nama_opd' => $event->nama_opd,
-                    'id' => $event->id,
-                    'created_at' => $event->created_at->format('d-m-Y'),
-                    'status' => $event->status,
-                    // Tambahkan info agenda
-                    'is_agenda' => $agenda ? true : false,
-                    'agenda_id' => $agenda ? $agenda->id : null,
-                    'agenda_status' => $agenda ? $agenda->status : null, // 0 atau 1
+                $responseData[] = [
+                    'id' => $row->id,
+                    'datasets_id' => $row->datasets_id,
+                    'judul' => $row->judul,
+                    'nama_opd' => $row->nama_opd,
+                    'jadwal_rilis' => $row->tanggal.' '.$row->bulan.' '.$row->tahun,
+                    'status' => $row->status,
+                    'status_verifikasi' => $row->status_verifikasi,
+                    'is_terbit' => $isTerbit,
+                    'url' => $isTerbit ? url('web-agenda/'.$row->id.'/'.Str::slug($row->judul)) : null,
                 ];
             }
 
-            return response()->json(['data' => $data]);
+            return response()->json(['data' => $responseData]);
         }
 
-        $datasetCount = Datasets::count();
+        // Data awal untuk tab List pada halaman pertama kali dimuat
+        $getMonth = $agendaQuery->get();
 
-        // Ambil semua ID dataset yang ada di agenda
+        $datasetCount = DB::table('tbl_agenda_datasets')->count();
+
+        // Ambil semua ID dataset yang ada di agenda untuk tab Tahunan (matriks 12 bulan)
         $agendaIds = DB::table('tbl_agenda_datasets')->pluck('datasets_id');
 
-        // Ambil data Judul dari tbl_datasets
         $jadwal_rilis = DB::table('tbl_datasets')
             ->whereIn('id', $agendaIds)
             ->get();
 
-        // Ambil data rilis dan dikelompokkan berdasarkan datasets_id
-        // Ini penting agar di Blade kita bisa memanggil $detail_agenda[$dataset_id]
         $detail_agenda = DB::table('tbl_agenda_datasets')
             ->get()
             ->groupBy('datasets_id');
 
-        // dd($detail_agenda);
-
-        return view('website-view.agenda.index', compact('events', 'getMonth', 'month', 'year', 'datasetCount', 'jadwal_rilis', 'detail_agenda'));
+        return view('website-view.agenda.index', compact(
+            'events',
+            'getMonth',
+            'month',
+            'year',
+            'datasetCount',
+            'jadwal_rilis',
+            'detail_agenda'
+        ));
     }
 
     public function getEventDetails(Request $request)

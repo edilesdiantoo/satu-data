@@ -24,4 +24,9 @@ class Datasets extends Model
         // Hubungkan table datasets dengan tbl_agenda_datasets
         return $this->hasMany(AgendaDataset::class, 'datasets_id', 'id');
     }
+
+    public function api()
+    {
+        return $this->hasOne(DatasetApi::class, 'datasets_id');
+    }
 }

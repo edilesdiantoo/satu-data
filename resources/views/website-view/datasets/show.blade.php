@@ -1,499 +1,1536 @@
 @extends('website-view.layout.layout')
-@section('title', 'Datasets')
+@section('title', $datasets->judul ?? 'Detail Dataset')
 @section('main')
+    <style>
+        /* =========================================================
+                   BREADCRUMB & BASE
+                   ========================================================= */
+        .breadcrumbs {
+            padding: 14px 0 !important;
+            min-height: auto !important;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+        }
 
-    <div class="njs-sticky-side body-append image_button_cover placement-right now-show">
-        <a href="#" target="blank_" rel="noopener noreferrer" data-bs-toggle="modal"
-            data-bs-target="#feedback_modal">Feedback <i class="bi bi-envelope-paper-fill"></i>
-        </a>
-    </div>
+        .breadcrumbs h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 0 !important;
+        }
+
+        .breadcrumbs ol {
+            font-size: 12.5px;
+            margin-bottom: 0 !important;
+            flex-wrap: wrap;
+        }
+
+        .dsd-page-wrapper {
+            background:
+                radial-gradient(circle at 92% 4%, rgba(26, 66, 169, 0.045) 0%, transparent 38%),
+                radial-gradient(circle at 8% 18%, rgba(245, 158, 11, 0.04) 0%, transparent 32%),
+                var(--jdac-bg-soft, #f6f8fc);
+            padding: 32px 0 76px;
+            min-height: 70vh;
+        }
+
+        /* =========================================================
+                   FLOATING FEEDBACK BUTTON (Modern & Non-Intrusive)
+                   ========================================================= */
+        .floating-feedback-btn {
+            position: fixed;
+            right: 0;
+            top: 52%;
+            transform: translateY(-50%) rotate(180deg);
+            writing-mode: vertical-rl;
+            z-index: 1020;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 0 12px 12px 0;
+            padding: 14px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            box-shadow: -4px 6px 20px rgba(7, 25, 82, 0.2);
+            cursor: pointer;
+            transition: background 0.2s ease, padding 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .floating-feedback-btn:hover {
+            background: linear-gradient(180deg, #071952 0%, #1a42a9 100%);
+            padding-right: 14px;
+            color: #fbbf24;
+            box-shadow: -6px 8px 24px rgba(7, 25, 82, 0.28);
+        }
+
+        .floating-feedback-btn i {
+            transform: rotate(90deg);
+            font-size: 14px;
+        }
+
+        /* =========================================================
+                   FLASH ALERTS
+                   ========================================================= */
+        .dsd-alert {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 14px;
+            box-shadow: 0 6px 18px -12px rgba(7, 25, 82, 0.2);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dsd-alert-success {
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .dsd-alert-danger {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        /* =========================================================
+                   MASTHEAD / HERO RINGKASAN DATASET
+                   ========================================================= */
+        .dsd-masthead {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 22px;
+            padding: 30px 32px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.03),
+                0 12px 32px -18px rgba(7, 25, 82, 0.14);
+        }
+
+        .dsd-masthead::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #071952 0%, #1a42a9 62%, #f59e0b 100%);
+        }
+
+        .dsd-masthead::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 240px;
+            height: 100%;
+            background-image: radial-gradient(rgba(26, 66, 169, 0.07) 1px, transparent 1px);
+            background-size: 16px 16px;
+            mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.6), transparent);
+            -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.6), transparent);
+            pointer-events: none;
+        }
+
+        .dsd-masthead-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .dsd-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .dsd-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.25px;
+            color: var(--jdac-blue, #1a42a9);
+        }
+
+        .dsd-eyebrow::before {
+            content: "";
+            width: 22px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--jdac-gold, #f59e0b);
+        }
+
+        .dsd-year-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
+            background: #fef3c7;
+            color: #92400e;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dsd-api-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .dsd-title {
+            font-size: clamp(1.38rem, 2.3vw, 1.88rem);
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 14px;
+            text-wrap: balance;
+        }
+
+        .dsd-description {
+            font-size: 14.5px;
+            line-height: 1.78;
+            color: #334155;
+            margin-bottom: 14px;
+            overflow-wrap: break-word;
+        }
+
+        .dsd-description p:last-child {
+            margin-bottom: 0;
+        }
+
+        .dsd-source-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            color: #475569;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 7px 12px;
+            margin-bottom: 16px;
+        }
+
+        .dsd-tags-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .dsd-tag-chip {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #475569;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 4px 11px;
+            border-radius: 50px;
+        }
+
+        /* Panel Kanan: Produsen Data, Metrik & Tombol Aksi */
+        .dsd-publisher-panel {
+            background: linear-gradient(180deg, #f8fafc 0%, #eef4ff 100%);
+            border: 1px solid #dbe6ff;
+            border-radius: 18px;
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .dsd-opd-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .dsd-opd-logo-box {
+            width: 66px;
+            height: 66px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(7, 25, 82, 0.06);
+        }
+
+        .dsd-opd-logo-box img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .dsd-opd-logo-fallback {
+            font-size: 1.8rem;
+            color: var(--jdac-blue, #1a42a9);
+            opacity: 0.7;
+        }
+
+        .dsd-opd-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+
+        .dsd-opd-name {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.35;
+            color: var(--jdac-navy, #071952);
+            text-decoration: none;
+            display: block;
+        }
+
+        .dsd-opd-name:hover {
+            color: var(--jdac-blue, #1a42a9);
+        }
+
+        .dsd-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .dsd-metric-tile {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .dsd-metric-tile i {
+            font-size: 14px;
+            color: var(--jdac-blue, #1a42a9);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .dsd-metric-val {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--jdac-navy, #071952);
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dsd-metric-lbl {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .dsd-action-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-dsd-download {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: 0 8px 18px -8px rgba(26, 66, 169, 0.5);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-dsd-download:hover,
+        .btn-dsd-download:focus {
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px -8px rgba(26, 66, 169, 0.6);
+        }
+
+        .dsd-download-menu {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 6px;
+            box-shadow: 0 14px 30px -10px rgba(7, 25, 82, 0.2);
+            width: 100%;
+        }
+
+        .dsd-download-menu .dropdown-item {
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dsd-download-menu .dropdown-item:hover {
+            background: var(--jdac-blue-light, #eef4ff);
+            color: var(--jdac-navy, #071952);
+        }
+
+        .dsd-secondary-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-dsd-api {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: all 0.18s ease;
+        }
+
+        .btn-dsd-api:hover {
+            background: #f59e0b;
+            border-color: #d97706;
+            color: #ffffff;
+        }
+
+        .btn-dsd-outline {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #ffffff;
+            color: var(--jdac-navy, #071952);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: all 0.18s ease;
+        }
+
+        .btn-dsd-outline:hover {
+            border-color: var(--jdac-blue, #1a42a9);
+            color: var(--jdac-blue, #1a42a9);
+            background: #f8fafc;
+        }
+
+        /* =========================================================
+                   WORKSPACE CARD & SEGMENTED TABS
+                   ========================================================= */
+        .dsd-workspace-card {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.03),
+                0 12px 32px -18px rgba(7, 25, 82, 0.14);
+        }
+
+        .dsd-tabs-bar {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 16px;
+        }
+
+        .dsd-nav-pills {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .dsd-nav-pills::-webkit-scrollbar {
+            display: none;
+        }
+
+        .dsd-nav-pills .nav-link {
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #475569;
+            background: transparent;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .dsd-nav-pills .nav-link:hover {
+            background: #eef2f6;
+            color: var(--jdac-navy, #071952);
+        }
+
+        .dsd-nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 14px -6px rgba(26, 66, 169, 0.45);
+        }
+
+        .dsd-tab-body {
+            padding: 24px 28px;
+        }
+
+        .dsd-pane-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .dsd-pane-title::before {
+            content: "";
+            width: 4px;
+            height: 20px;
+            border-radius: 4px;
+            background: var(--jdac-gold, #f59e0b);
+            display: inline-block;
+        }
+
+        .dsd-pane-sub {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 18px;
+        }
+
+        /* =========================================================
+                   TAB 1: TABEL DATATABLES POLISH
+                   ========================================================= */
+        .dsd-table-wrap .dataTables_wrapper .dataTables_length,
+        .dsd-table-wrap .dataTables_wrapper .dataTables_filter {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .dsd-table-wrap .dataTables_wrapper .dataTables_length select,
+        .dsd-table-wrap .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 13px;
+            background: #f8fafc;
+            color: var(--jdac-navy, #071952);
+            outline: none;
+            margin-left: 6px;
+        }
+
+        .dsd-table-wrap .dataTables_wrapper .dataTables_filter input:focus,
+        .dsd-table-wrap .dataTables_wrapper .dataTables_length select:focus {
+            border-color: var(--jdac-blue, #1a42a9);
+            box-shadow: 0 0 0 3px rgba(26, 66, 169, 0.12);
+            background: #ffffff;
+        }
+
+        .dsd-table-scroll {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #table-5 {
+            margin-bottom: 0 !important;
+            border-collapse: collapse;
+            width: 100% !important;
+        }
+
+        #table-5 thead th {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 13px 14px;
+            border: none;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        #table-5 tbody td {
+            font-size: 13px;
+            color: #1e293b;
+            padding: 11px 14px;
+            border-color: #eef2f6;
+            vertical-align: middle;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #table-5 tbody tr:hover td {
+            background: #eef4ff;
+        }
+
+        .dsd-table-wrap .dataTables_info {
+            font-size: 12.5px;
+            color: #64748b;
+            padding-top: 14px !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dsd-table-wrap .dataTables_paginate {
+            padding-top: 10px !important;
+        }
+
+        .dsd-table-wrap .pagination {
+            gap: 4px;
+            margin-bottom: 0;
+        }
+
+        .dsd-table-wrap .page-item .page-link {
+            border-radius: 8px !important;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--jdac-navy, #071952);
+            border: 1px solid #e2e8f0;
+            padding: 6px 12px;
+        }
+
+        .dsd-table-wrap .page-item.active .page-link {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            border-color: #071952;
+            color: #ffffff;
+        }
+
+        /* =========================================================
+                   TAB 2: METADATA TERSTRUKTUR
+                   ========================================================= */
+        .meta-section-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px 20px;
+            height: 100%;
+        }
+
+        .meta-group-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--jdac-blue, #1a42a9);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .meta-dl-row {
+            display: grid;
+            grid-template-columns: 175px 1fr;
+            gap: 8px 14px;
+            padding: 9px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+            align-items: baseline;
+        }
+
+        .meta-dl-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .meta-dl-key {
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .meta-dl-val {
+            color: var(--jdac-navy, #071952);
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .meta-download-banner {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            color: #ffffff;
+        }
+
+        .btn-meta-dl {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #041038;
+            font-weight: 800;
+            font-size: 13px;
+            border: none;
+            border-radius: 50px;
+            padding: 9px 20px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-meta-dl:hover {
+            color: #041038;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(245, 158, 11, 0.35);
+        }
+
+        /* =========================================================
+                   TAB 3 & 4: GRAFIK & PETA PANEL
+                   ========================================================= */
+        .viz-canvas-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            min-height: 360px;
+            overflow: hidden;
+        }
+
+        .viz-control-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .viz-control-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--jdac-navy, #071952);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .viz-control-title i {
+            color: var(--jdac-gold, #f59e0b);
+        }
+
+        #map {
+            height: 460px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            z-index: 1;
+        }
+
+        .popup-card {
+            min-width: 190px;
+            padding: 4px 2px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .popup-card h5 {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #071952;
+            margin: 0;
+            text-align: center;
+        }
+
+        .popup-card .line {
+            margin: 8px 0 10px;
+            width: 100%;
+            height: 3px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #071952 0%, #1a42a9 65%, #f59e0b 100%);
+        }
+
+        .popup-card .text-wrapper p {
+            margin: 0;
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .popup-val-badge {
+            display: inline-block;
+            margin-top: 6px;
+            background: #eef4ff;
+            color: #071952;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        /* =========================================================
+                   MODALS (API, FEEDBACK, SHARE)
+                   ========================================================= */
+        .jdac-modal .modal-content {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(4, 16, 56, 0.28);
+        }
+
+        .jdac-modal .modal-header {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%);
+            color: #ffffff;
+            border-bottom: 3px solid var(--jdac-gold, #f59e0b);
+            padding: 16px 22px;
+        }
+
+        .jdac-modal .modal-header .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+            opacity: 0.85;
+        }
+
+        .jdac-modal .modal-header .btn-close:hover {
+            opacity: 1;
+        }
+
+        .citation-box {
+            background: #f8fafc;
+            border: 1px solid #dbe6ff;
+            border-left: 4px solid var(--jdac-blue, #1a42a9);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #1e293b;
+            word-break: break-word;
+        }
+
+        .social-share-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            padding-top: 6px;
+        }
+
+        .social-share-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: #475569;
+            font-size: 11.5px;
+            font-weight: 600;
+            transition: transform 0.18s ease;
+        }
+
+        .social-share-item:hover {
+            transform: translateY(-2px);
+            color: var(--jdac-navy, #071952);
+        }
+
+        .social-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.2rem;
+            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.25);
+        }
+
+        .social-fb {
+            background: #1877f2;
+        }
+
+        .social-x {
+            background: #0f172a;
+        }
+
+        .social-wa {
+            background: #16a34a;
+        }
+
+        /* =========================================================
+                   RESPONSIVE TABLET & MOBILE
+                   ========================================================= */
+        @media (max-width: 767.98px) {
+            .floating-feedback-btn {
+                top: auto;
+                right: auto;
+                left: 14px;
+                bottom: 16px;
+                writing-mode: horizontal-tb;
+                transform: none;
+                border-radius: 50px;
+                padding: 9px 15px;
+                font-size: 12px;
+                box-shadow: 0 8px 20px rgba(7, 25, 82, 0.26);
+            }
+
+            .floating-feedback-btn i {
+                transform: none;
+            }
+
+            .dsd-page-wrapper {
+                padding: 20px 0 68px;
+            }
+
+            .dsd-masthead {
+                padding: 22px 18px;
+                border-radius: 18px;
+            }
+
+            .dsd-masthead::after {
+                display: none;
+            }
+
+            .dsd-tab-body {
+                padding: 18px 16px;
+            }
+
+            .meta-dl-row {
+                grid-template-columns: 1fr;
+                gap: 2px;
+            }
+
+            #map {
+                height: 360px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .dsd-metrics-grid {
+                gap: 6px;
+            }
+
+            .dsd-metric-val {
+                font-size: 11.5px;
+            }
+
+            .dsd-secondary-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 1. Rapatkan panel kanan agar tidak ada ruang kosong & tombol aksi langsung terlihat */
+        .dsd-masthead .row {
+            align-items: flex-start !important;
+        }
+
+        .dsd-publisher-panel {
+            height: auto !important;
+            justify-content: flex-start !important;
+            gap: 16px;
+        }
+
+        /* 2. Cegah tombol JSON API patah 2 baris (tetap rapi saat dataset tanpa API) */
+        .dsd-secondary-actions {
+            display: flex !important;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .dsd-secondary-actions>button {
+            flex: 1 1 auto !important;
+            white-space: nowrap !important;
+            padding: 8px 10px !important;
+            font-size: 12px !important;
+        }
+
+        /* Opsional: kembalikan ke huruf normal (hapus blok ini jika lebih suka kapital) */
+        .btn-dsd-download,
+        .dsd-secondary-actions>button,
+        .dsd-nav-pills .nav-link,
+        .dsd-tag-chip {
+            text-transform: none !important;
+        }
+
+        /* 3. Satukan gradasi header tabel & beri ruang kanan agar panah sort tidak menimpa "id" */
+        #table-5 thead {
+            background-color: #071952 !important;
+        }
+
+        #table-5 thead tr {
+            background: linear-gradient(135deg, #071952 0%, #1a42a9 100%) !important;
+        }
+
+        #table-5 thead th {
+            background: transparent !important;
+            padding: 13px 28px 13px 14px !important;
+            white-space: nowrap;
+        }
+
+        /* Opsional: rapikan kotak dropdown "Tampilkan 10 baris" */
+        .dsd-table-wrap .dataTables_length select {
+            padding: 5px 26px 5px 10px !important;
+            appearance: auto;
+        }
+    </style>
+
+    @php
+        $text = \Illuminate\Support\Str::slug($datasets->judul ?? 'dataset');
+        $hasApi = isset($datasetApi) && $datasetApi;
+        $activeTab = request()->filled('peta') ? 'peta' : (request()->filled('grafik') ? 'grafik' : 'tabel');
+
+        $cleanTags = collect(is_iterable($tags ?? null) ? $tags : [])
+            ->map(fn($t) => trim((string) $t))
+            ->filter()
+            ->values();
+
+        $createdLabel = optional($datasets->created_at)->format('d M Y') ?? '-';
+        $createdFull = optional($datasets->created_at)->format('d F Y') ?? '-';
+        $updatedFull = optional($datasets->updated_at)->format('d F Y') ?? '-';
+    @endphp
+
+    <!-- Tombol Feedback Mengambang -->
+    <button type="button" class="floating-feedback-btn" data-bs-toggle="modal" data-bs-target="#feedback_modal"
+        aria-label="Kirim Feedback Dataset">
+        <i class="bi bi-envelope-paper-fill"></i>
+        <span>Feedback</span>
+    </button>
+
     <main id="main">
-        <?php
-        // replace non letter or digits by divider
-        $text = preg_replace('~[^\pL\d]+~u', '-', $datasets->judul);
-        
-        // transliterate
-        $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
-        
-        // remove unwanted characters
-        $text = preg_replace('~[^-\w]+~', '', $text);
-        
-        // trim
-        $text = trim($text, '-');
-        
-        // remove duplicate divider
-        $text = preg_replace('~-+~', '-', $text);
-        
-        // lowercase
-        $text = strtolower($text);
-        ?>
         <!-- ======= Breadcrumbs Section ======= -->
         <section class="breadcrumbs">
             <div class="container">
-
-                <div class="d-flex justify-content-between align-items-center">
-                    <h2>Datasets</h2>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h2>Detail Dataset</h2>
                     <ol>
-                        <li><a href="/">Home</a></li>
+                        <li><a href="{{ route('home') }}">Beranda</a></li>
                         <li><a href="{{ route('web-datasets.index') }}">Statistik Sektoral</a></li>
-                        <li>{{ $datasets->nama_opd }}</li>
+                        <li title="{{ $datasets->nama_opd }}">
+                            {{ \Illuminate\Support\Str::limit($datasets->nama_opd, 36, '...') }}
+                        </li>
                     </ol>
                 </div>
-
             </div>
         </section><!-- End Breadcrumbs Section -->
-        <section class="inner-page">
+
+        <section class="dsd-page-wrapper">
             <div class="container">
-                <div class="section-title" data-aos="fade-up">
-                    <h2>Datasets</h2>
-                </div>
+                <!-- Flash Messages -->
                 @if (\Session::has('success'))
-                    <div class="col-md-12">
-                        <div class="alert alert-success">
-                            <ul>
-                                <li>{!! \Session::get('success') !!}</li>
-                            </ul>
-                        </div>
+                    <div class="alert dsd-alert dsd-alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <div class="flex-grow-1">{!! \Session::get('success') !!}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
-                @elseif(\Session::has('danger'))
-                    <div class="col-md-12">
-                        <div class="alert alert-danger">
-                            <ul>
-                                <li>{!! \Session::get('danger') !!}</li>
-                            </ul>
-                        </div>
+                @elseif (\Session::has('danger'))
+                    <div class="alert dsd-alert dsd-alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <div class="flex-grow-1">{!! \Session::get('danger') !!}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4 text-center">
-                                    <div class="mt-4">
-                                        @if ($opd->gambar ?? null)
-                                            <img src="{{ asset('assets/opd/' . $opd->gambar) }}" class="img-thumbnail"
-                                                alt="logo" style="max-width: 300px;border:0;">
-                                        @else
-                                            <img src="{{ asset('assets/opd/default.jpg') }}" class="img-thumbnail"
-                                                alt="logo" style="max-width: 300px;">
+
+                <!-- Masthead: Informasi Utama & Panel Aksi Produsen Data -->
+                <div class="dsd-masthead">
+                    <div class="dsd-masthead-inner">
+                        <div class="row g-4 align-items-stretch">
+                            <!-- Kolom Kiri: Judul, Deskripsi & Tag -->
+                            <div class="col-lg-8 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="dsd-badges-row">
+                                        <span class="dsd-eyebrow">Statistik Sektoral</span>
+                                        @if (!empty($datasets->tahun_datasets))
+                                            <span class="dsd-year-pill">
+                                                <i class="bi bi-calendar3"></i>
+                                                Tahun {{ $datasets->tahun_datasets }}
+                                            </span>
                                         @endif
-                                        <br>
-                                        <a href="{{ route('organisasi.informasi') }}?judul={{ $datasets->nama_opd }}"
-                                            class="text-uppercase fw-bolder text-dark">{{ $datasets->nama_opd }}</a>
+                                        @if ($hasApi)
+                                            <span class="dsd-api-pill">
+                                                <i class="bi bi-code-slash"></i>
+                                                REST API Tersedia
+                                            </span>
+                                        @endif
                                     </div>
-                                    <h6 class="card-subtitle mb-2 mt-3 text-body-secondary">
-                                        <span style="margin-right: 20px;"><i class='bx bx-calendar'></i>
-                                            {{ $datasets->created_at->format('d M Y') }}</span>
-                                        <span style="margin-right: 20px;"> <i class="bx bx-download"></i>
-                                            {{ $datasets->jumlah_unduhan }} </span>
-                                        <span style="margin-right: 20px;"> <i class="bx bx-show"></i>
-                                            {{ $viewer }} </span>
-                                    </h6>
-                                    <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-success dropdown-toggle"
-                                                data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 12px">
-                                                Unduh Datasets
+
+                                    <h1 class="dsd-title">{{ $datasets->judul }}</h1>
+
+                                    @if (!empty($datasets->deskripsi))
+                                        <div class="dsd-description">
+                                            {!! $datasets->deskripsi !!}
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div>
+                                    <div class="dsd-source-line">
+                                        <i class="bi bi-shield-check text-primary"></i>
+                                        <span>
+                                            <strong>Sumber:</strong> {{ $datasets->nama_opd }}
+                                            @if (!empty($datasets->tahun_datasets))
+                                                ({{ $datasets->tahun_datasets }})
+                                            @endif
+                                        </span>
+                                    </div>
+
+                                    @if ($cleanTags->count() > 0)
+                                        <div class="dsd-tags-wrap">
+                                            @foreach ($cleanTags as $tag)
+                                                <span class="dsd-tag-chip">#{{ $tag }}</span>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Kolom Kanan: Produsen Data, Statistik & Unduhan -->
+                            <div class="col-lg-4">
+                                <div class="dsd-publisher-panel">
+                                    <div>
+                                        <div class="dsd-opd-head mb-3">
+                                            <div class="dsd-opd-logo-box">
+                                                @if (!empty($opd->gambar))
+                                                    <img src="{{ asset('assets/opd/' . $opd->gambar) }}"
+                                                        alt="Logo {{ $datasets->nama_opd }}"
+                                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                                                    <i class="bi bi-buildings dsd-opd-logo-fallback" style="display: none;"
+                                                        aria-hidden="true"></i>
+                                                @else
+                                                    <i class="bi bi-buildings dsd-opd-logo-fallback" aria-hidden="true"></i>
+                                                @endif
+                                            </div>
+                                            <div>
+                                                <div class="dsd-opd-label">Produsen Data</div>
+                                                <a href="{{ route('organisasi.informasi', ['judul' => $datasets->nama_opd]) }}"
+                                                    class="dsd-opd-name">
+                                                    {{ $datasets->nama_opd }}
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        <div class="dsd-metrics-grid">
+                                            <div class="dsd-metric-tile">
+                                                <i class="bi bi-calendar3"></i>
+                                                <div class="dsd-metric-val">{{ $createdLabel }}</div>
+                                                <div class="dsd-metric-lbl">Dirilis</div>
+                                            </div>
+                                            <div class="dsd-metric-tile">
+                                                <i class="bi bi-download"></i>
+                                                <div class="dsd-metric-val">
+                                                    {{ number_format((int) ($datasets->jumlah_unduhan ?? 0)) }}</div>
+                                                <div class="dsd-metric-lbl">Unduhan</div>
+                                            </div>
+                                            <div class="dsd-metric-tile">
+                                                <i class="bi bi-eye"></i>
+                                                <div class="dsd-metric-val">{{ number_format((int) ($viewer ?? 0)) }}</div>
+                                                <div class="dsd-metric-lbl">Dilihat</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="dsd-action-stack">
+                                        <div class="dropdown">
+                                            <button type="button" class="btn-dsd-download dropdown-toggle"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bi bi-download"></i>
+                                                Unduh Dataset
                                             </button>
-                                            <ul class="dropdown-menu">
-                                                <li><a class="dropdown-item"
-                                                        href="{{ route('web-datasets.download', [$datasets->id, $text]) }}">Excel</a>
+                                            <ul class="dropdown-menu dsd-download-menu">
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                        href="{{ route('web-datasets.download', [$datasets->id, $text]) }}">
+                                                        <i class="bi bi-file-earmark-excel text-success fs-5"></i>
+                                                        <span>Unduh Excel (.xlsx)</span>
+                                                    </a>
                                                 </li>
-                                                <li><a class="dropdown-item"
-                                                        href="{{ route('web-datasets.downloadCsv', [$datasets->id, $text]) }}">CSV</a>
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                        href="{{ route('web-datasets.downloadCsv', [$datasets->id, $text]) }}">
+                                                        <i class="bi bi-filetype-csv text-primary fs-5"></i>
+                                                        <span>Unduh CSV (.csv)</span>
+                                                    </a>
                                                 </li>
                                             </ul>
                                         </div>
-                                    </div>
-                                    <div class="btn-group" role="group" aria-label="Button group to open share modal">
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-secondary rounded" data-bs-toggle="modal"
-                                                data-bs-target="#share_modal" style="font-size: 12px"><i
-                                                    class="bi bi-share"></i> Bagikan</button>
+
+                                        <div class="dsd-secondary-actions">
+                                            @if ($hasApi)
+                                                <button type="button" class="btn-dsd-api" data-bs-toggle="modal"
+                                                    data-bs-target="#modalApiJson">
+                                                    <i class="bi bi-code-slash"></i> JSON API
+                                                </button>
+                                            @endif
+                                            <button type="button" class="btn-dsd-outline" data-bs-toggle="modal"
+                                                data-bs-target="#share_modal">
+                                                <i class="bi bi-share"></i> Bagikan
+                                            </button>
+                                            <button type="button" class="btn-dsd-outline" data-bs-toggle="modal"
+                                                data-bs-target="#feedback_modal" title="Beri Masukan">
+                                                <i class="bi bi-chat-dots"></i> Masukan
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-8">
-                                    <h4 class="mt-3">{{ $datasets->judul }}</h4>
-                                    <p><?php echo $datasets->deskripsi; ?>
-                                        <br>
-                                        <i>
-                                            (Sumber : {{ $datasets->nama_opd }}, {{ $datasets->tahun_datasets }} )
-                                        </i>
-                                    </p>
-                                    @for ($i = 0; $i < count($tags); $i++)
-                                        <span class="badge text-bg-secondary">#{{ $tags[$i] }}</span>
-                                    @endfor
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workspace Utama: Tab Tabel, Metadata, Grafik, Peta -->
+                <div class="dsd-workspace-card">
+                    <div class="dsd-tabs-bar">
+                        <nav aria-label="Tampilan Dataset">
+                            <div class="nav nav-pills dsd-nav-pills" id="nav-tab" role="tablist">
+                                <button class="nav-link {{ $activeTab === 'tabel' ? 'active' : '' }}" id="nav-home-tab"
+                                    data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab"
+                                    aria-controls="nav-home"
+                                    aria-selected="{{ $activeTab === 'tabel' ? 'true' : 'false' }}">
+                                    <i class="bi bi-table"></i>
+                                    <span>Tabel Data</span>
+                                </button>
+                                <button class="nav-link" id="nav-profile-tab" data-bs-toggle="tab"
+                                    data-bs-target="#nav-profile" type="button" role="tab"
+                                    aria-controls="nav-profile" aria-selected="false">
+                                    <i class="bi bi-clipboard-check"></i>
+                                    <span>Metadata</span>
+                                </button>
+                                <button class="nav-link {{ $activeTab === 'grafik' ? 'active' : '' }}"
+                                    id="nav-grafik-tab" data-bs-toggle="tab" data-bs-target="#nav-grafik" type="button"
+                                    role="tab" aria-controls="nav-grafik"
+                                    aria-selected="{{ $activeTab === 'grafik' ? 'true' : 'false' }}">
+                                    <i class="bi bi-bar-chart-line"></i>
+                                    <span>Grafik</span>
+                                </button>
+                                <button class="nav-link {{ $activeTab === 'peta' ? 'active' : '' }}" id="nav-peta-tab"
+                                    data-bs-toggle="tab" data-bs-target="#nav-peta" type="button" role="tab"
+                                    aria-controls="nav-peta"
+                                    aria-selected="{{ $activeTab === 'peta' ? 'true' : 'false' }}">
+                                    <i class="bi bi-map"></i>
+                                    <span>Peta</span>
+                                </button>
+                            </div>
+                        </nav>
+                    </div>
+
+                    <div class="dsd-tab-body">
+                        <div class="tab-content" id="nav-tabContent">
+                            <!-- TAB 1: TABEL DATA -->
+                            <div class="tab-pane fade {{ $activeTab === 'tabel' ? 'show active' : '' }}" id="nav-home"
+                                role="tabpanel" aria-labelledby="nav-home-tab" tabindex="0">
+                                <h2 class="dsd-pane-title">Tabel Data Sektoral</h2>
+                                <p class="dsd-pane-sub">Gunakan kotak pencarian untuk menyaring baris data atau atur jumlah
+                                    baris per halaman.</p>
+
+                                <div class="dsd-table-wrap">
+                                    <div class="dsd-table-scroll">
+                                        <table class="table table-striped table-hover align-middle" id="table-5">
+                                            <thead>
+                                                <tr>
+                                                    @foreach ($table as $column)
+                                                        @if ($column == 'kode_kabupaten_kota')
+                                                            <th>kode_kabupaten_kota</th>
+                                                            <th>nama_kabupaten_kota</th>
+                                                        @elseif ($column == 'kode_kecamatan')
+                                                            <th>kode_kecamatan</th>
+                                                            <th>nama_kecamatan</th>
+                                                        @elseif ($column == 'kode_kelurahan_desa')
+                                                            <th>kode_kelurahan_desa</th>
+                                                            <th>nama_kelurahan_desa</th>
+                                                        @else
+                                                            <th>{{ $column }}</th>
+                                                        @endif
+                                                    @endforeach
+                                                </tr>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 2: METADATA -->
+                            <div class="tab-pane fade" id="nav-profile" role="tabpanel"
+                                aria-labelledby="nav-profile-tab" tabindex="0">
+                                <h2 class="dsd-pane-title">Meta Datasets</h2>
+                                <p class="dsd-pane-sub">Rincian identitas, cakupan, dan atribusi teknis dataset sesuai
+                                    kaidah Satu Data Indonesia.</p>
+
+                                <div class="row g-4">
+                                    <!-- Grup 1: Informasi Umum & Publikasi -->
+                                    <div class="col-lg-6">
+                                        <div class="meta-section-card">
+                                            <div class="meta-group-title">
+                                                <i class="bi bi-info-circle-fill text-warning"></i>
+                                                Informasi Umum & Publikasi
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Judul Kegiatan</div>
+                                                <div class="meta-dl-val">{{ $datasets->judul }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Produsen Data</div>
+                                                <div class="meta-dl-val">{{ $datasets->nama_opd }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Walidata</div>
+                                                <div class="meta-dl-val">Dinas Komunikasi dan Informatika Provinsi Jambi
+                                                </div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Tahun Datasets</div>
+                                                <div class="meta-dl-val">{{ $datasets->tahun_datasets }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Datasets Dibuat</div>
+                                                <div class="meta-dl-val">{{ $createdFull }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Datasets Diperbarui</div>
+                                                <div class="meta-dl-val">{{ $updatedFull }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Dataset Diupload</div>
+                                                <div class="meta-dl-val">{{ $createdLabel }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Diupload Oleh</div>
+                                                <div class="meta-dl-val">{{ $user->name ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Penanggung Jawab</div>
+                                                <div class="meta-dl-val">{{ $metadata->penanggung_jawab ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Kontak Produsen</div>
+                                                <div class="meta-dl-val">{{ $metadata->kontak_produsen ?? '-' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Grup 2: Atribut & Cakupan Statistik -->
+                                    <div class="col-lg-6">
+                                        <div class="meta-section-card">
+                                            <div class="meta-group-title">
+                                                <i class="bi bi-sliders2 text-warning"></i>
+                                                Atribut & Cakupan Statistik
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Kode Indikator</div>
+                                                <div class="meta-dl-val">{{ $metadata->kode_indikator ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Bidang</div>
+                                                <div class="meta-dl-val">{{ $metadata->bidang ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Bidang Urusan</div>
+                                                <div class="meta-dl-val">{{ $metadata->bidang_urusan ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Pengukuran Datasets</div>
+                                                <div class="meta-dl-val">{{ $metadata->pengukuran_datasets ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Tingkat Penyajian Datasets</div>
+                                                <div class="meta-dl-val">
+                                                    {{ $metadata->tingkat_penyajian_datasets ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Cakupan Datasets</div>
+                                                <div class="meta-dl-val">{{ $metadata->cakupan_datasets ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Satuan Dataset</div>
+                                                <div class="meta-dl-val">{{ $metadata->satuan_datasets ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Frekuensi Datasets</div>
+                                                <div class="meta-dl-val">{{ $metadata->frekuensi_datasets ?? '-' }}</div>
+                                            </div>
+                                            <div class="meta-dl-row">
+                                                <div class="meta-dl-key">Dimensi Dataset</div>
+                                                <div class="meta-dl-val">{{ $metadata->dimensi_datasets ?? '-' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="col-md-12">
-                                    <div class="card-body">
-                                        <nav class="mt-3">
-                                            <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                                                <button
-                                                    class="nav-link fw-bolder @if (!app('request')->input('grafik') && !app('request')->input('peta')) active @endif "
-                                                    id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home"
-                                                    type="button" role="tab" aria-controls="nav-home"
-                                                    aria-selected="true">
-                                                    <i class="bi bi-table"></i> Tabel
-                                                </button>
-                                                <button class="nav-link fw-bolder" id="nav-profile-tab" data-bs-toggle="tab"
-                                                    data-bs-target="#nav-profile" type="button" role="tab"
-                                                    aria-controls="nav-profile" aria-selected="false">
-                                                    <i class="bi bi-clipboard-check"></i> Metadata
-                                                </button>
-                                                <button
-                                                    class="nav-link fw-bolder @if (app('request')->input('grafik')) active @endif "
-                                                    id="nav-grafik-tab" data-bs-toggle="tab" data-bs-target="#nav-grafik"
-                                                    type="button" role="tab" aria-controls="nav-grafik"
-                                                    aria-selected="false">
-                                                    <i class="bi bi-clipboard-data"></i> Grafik
-                                                </button>
-                                                <button
-                                                    class="nav-link fw-bolder @if (app('request')->input('peta')) active @endif "
-                                                    id="nav-peta-tab" data-bs-toggle="tab" data-bs-target="#nav-peta"
-                                                    type="button" role="tab" aria-controls="nav-peta"
-                                                    aria-selected="false">
-                                                    <i class="bi bi-map"></i> Peta
-                                                </button>
-                                            </div>
-                                        </nav>
-                                        <style>
-                                            .hero.hero-bg-image {
-                                                background-position: center;
-                                                background-size: cover;
-                                            }
+                                <div class="meta-download-banner">
+                                    <div>
+                                        <div class="fw-bold mb-1">
+                                            <i class="bi bi-file-earmark-text text-warning me-2"></i>
+                                            Metadata (Ms-Kegiatan, Ms-Variabel dan Ms-Indikator)
+                                        </div>
+                                        <div class="small text-white-50">
+                                            Unduh dokumen metadata lengkap untuk kebutuhan dokumentasi dan integrasi
+                                            statistik sektoral.
+                                        </div>
+                                    </div>
+                                    <a href="{{ route('download_metadata', $datasets->id) }}" class="btn-meta-dl">
+                                        <i class="bi bi-download"></i> Download Metadata
+                                    </a>
+                                </div>
+                            </div>
 
-                                            .hero {
-                                                border-radius: 3px;
-                                                padding: 55px;
-                                                display: flex;
-                                                justify-content: center;
-                                                flex-direction: column;
-                                                position: relative;
-                                            }
+                            <!-- TAB 3: GRAFIK -->
+                            <div class="tab-pane fade {{ $activeTab === 'grafik' ? 'show active' : '' }}" id="nav-grafik"
+                                role="tabpanel" aria-labelledby="nav-grafik-tab" tabindex="0">
+                                <h2 class="dsd-pane-title">Grafik Datasets</h2>
+                                <p class="dsd-pane-sub">Pilih jenis grafik serta kolom sumbu X dan Y untuk menampilkan
+                                    visualisasi yang dibutuhkan.</p>
 
-                                            .hero .hero-inner {
-                                                position: relative;
-                                                z-index: 1;
-                                            }
-
-                                            .hero p {
-                                                margin-bottom: 0;
-                                                font-size: 16px;
-                                                letter-spacing: 0.3px;
-                                            }
-
-                                            .lead {
-                                                line-height: 34px;
-                                            }
-
-                                            .lead {
-                                                font-size: 1.25rem;
-                                                font-weight: 300;
-                                            }
-
-                                            .status-align-right {
-                                                padding-left: 50px;
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover.placement-right {
-                                                right: 0;
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover {
-                                                position: fixed;
-                                                top: 50%;
-                                                box-shadow: none;
-                                                z-index: 99999;
-                                                transition: transform .3s cubic-bezier(0, 0, 0, 1);
-                                                -webkit-transition: -webkit-transform .3s cubic-bezier(0, 0, 0, 1);
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover.placement-right.now-show a {
-                                                transform: translate3d(4px, 0, 0) rotate(-90deg);
-                                                -webkit-transform: translate3d(4px, 0, 0) rotate(-90deg);
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover.placement-right a {
-                                                border-radius: 3px 3px 0 0;
-                                                transform: translate3d(200%, 0, 0) rotate(-90deg);
-                                                -webkit-transform: translate3d(200%, 0, 0) rotate(-90deg);
-                                                transform-origin: 100% 100%;
-                                                -webkit-transform-origin: 100% 100%;
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover a {
-                                                padding: 6px 15px 12px;
-                                                font-size: 18px;
-                                                font-weight: 700;
-                                                display: inline-block;
-                                                position: relative;
-                                                transition: transform .3s;
-                                                -webkit-transition: -webkit-transform .3s;
-                                                background-color: #FF7602;
-                                                color: white;
-                                                font-weight: 100;
-                                                top: -106.5px;
-                                                box-shadow: 10px 10px rgb(75, 78, 79);
-                                                font-family: 'Arial';
-                                            }
-
-                                            html .njs-sticky-side.image_button_cover a:hover {
-                                                background-color: white;
-                                                color: black;
-                                                border: 2px solid #acacac;
-                                            }
-                                        </style>
-                                        <div class="tab-content" id="nav-tabContent">
-                                            <div class="tab-pane fade @if (!app('request')->input('grafik') && !app('request')->input('peta')) show active @endif"
-                                                id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab"
-                                                tabindex="0">
-                                                <div class="table-responsive mt-3">
-                                                    <table class="table table-striped" id="table-5">
-                                                        <thead class="text-white text-lowercase"
-                                                            style="background-color: #1a42a9; font-size:14px">
-                                                            <tr>
-                                                                <?php
-                                                                $kode_kab_kota = false;
-                                                                $kode_kec = false;
-                                                                $kode_keldes = false;
-                                                                ?>
-                                                                @foreach ($table as $column)
-                                                                    @if ($column == 'kode_kabupaten_kota')
-                                                                        <?php $kode_kab_kota = true; ?>
-                                                                        <th>kode_kabupaten_kota</th>
-                                                                        <th>nama_kabupaten_kota</th>
-                                                                    @elseif ($column == 'kode_kecamatan')
-                                                                        <?php $kode_kec = true; ?>
-                                                                        <th>kode_kecamatan</th>
-                                                                        <th>nama_kecamatan</th>
-                                                                    @elseif ($column == 'kode_kelurahan_desa')
-                                                                        <?php $kode_keldes = true; ?>
-                                                                        <th>kode_kelurahan_desa</th>
-                                                                        <th>nama_kelurahan_desa</th>
-                                                                    @else
-                                                                        <th>{{ $column }}</th>
-                                                                    @endif
-                                                                @endforeach
-                                                            </tr>
-                                                        </thead>
-                                                    </table>
+                                <div class="row g-4 align-items-start">
+                                    <div class="col-lg-8">
+                                        <div class="viz-canvas-card">
+                                            @if (isset($chart))
+                                                {!! $chart->container() !!}
+                                            @else
+                                                <div class="text-center text-muted py-5">
+                                                    <i class="bi bi-bar-chart-line fs-1 d-block mb-2"></i>
+                                                    Grafik belum tersedia untuk dataset ini.
                                                 </div>
-                                            </div>
-                                            <div class="tab-pane fade" id="nav-profile" role="tabpanel"
-                                                aria-labelledby="nav-profile-tab" tabindex="0">
-                                                <h5 class="card-title mt-3 mb-3 ml-3 bolder">Meta Datasets</h5>
-                                                <div class="table table-responsive">
-                                                    <table class="table table-striped">
-                                                        <tbody>
-                                                            <tr>
-                                                                <th scope="row">Datasets Diperbarui</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets->updated_at->format('d F Y') }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Datasets Dibuat</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets->created_at->format('d F Y') }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Walidata</th>
-                                                                <td>:</td>
-                                                                <td>Dinas Komunikasi dan Informatika Provinsi Jambi</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Pengukuran Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->pengukuran_datasets ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Tingkat Penyajian Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->tingkat_penyajian_datasets ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Cakupan Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->cakupan_datasets ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Bidang</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->bidang ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Penanggung Jawab</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->penanggung_jawab ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Kontak Produsen</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->kontak_produsen ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Kode Indikator</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->kode_indikator ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Bidang Urusan</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->bidang_urusan ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Satuan Dataset</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->satuan_datasets ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Frekuensi Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->frekuensi_datasets ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Dimensi Dataset</th>
-                                                                <td>:</td>
-                                                                <td>{{ $metadata->dimensi_datasets ?? '-' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th scope="row">Produsen Data</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets->nama_opd }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Judul Kegiatan</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets->judul }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Dataset Diupload</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets->created_at->format('d M Y') }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Diupload Oleh</th>
-                                                                <td>:</td>
-                                                                <td>{{ $user->name }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Tahun Datasets</th>
-                                                                <td>:</td>
-                                                                <td>{{ $datasets->tahun_datasets }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Metadata (Ms-Kegiatan, Ms-Variabel dan Ms-indikator)
-                                                                </th>
-                                                                <td>:</td>
-                                                                <td> <a
-                                                                        href="{{ route('download_metadata', $datasets->id) }}">Download
-                                                                        Metadata</a></td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-4">
+                                        <div class="viz-control-card">
+                                            <h3 class="viz-control-title">
+                                                <i class="bi bi-sliders"></i>
+                                                Sesuaikan Tampilan Grafik
+                                            </h3>
+                                            <form action="{{ route('web-datasets.show', [$datasets->id, $text]) }}"
+                                                method="get">
+                                                <div class="mb-3">
+                                                    <label for="gayaGrafik"
+                                                        class="form-label small fw-bold text-secondary">Gaya Grafik</label>
+                                                    <select class="form-select" id="gayaGrafik" name="grafik">
+                                                        <option value="bar"
+                                                            {{ request('grafik', 'bar') == 'bar' ? 'selected' : '' }}>Bar
+                                                            Chart</option>
+                                                        <option value="line"
+                                                            {{ request('grafik') == 'line' ? 'selected' : '' }}>Line Chart
+                                                        </option>
+                                                    </select>
                                                 </div>
-                                            </div>
-                                            <div class="tab-pane fade @if (app('request')->input('grafik')) show active @endif"
-                                                id="nav-grafik" role="tabpanel" aria-labelledby="nav-grafik-tab"
-                                                tabindex="0">
-                                                <h5 class="card-title mt-3 mb-3 ml-3 bolder">Grafik Datasets</h5>
-                                                <div class="row">
-                                                    <div class="col-md-8">
-                                                        {!! $chart->container() !!}
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <h6 class="fw-bold">Sesuaikan Tampilan Grafik</h6>
-                                                        <form
-                                                            action="{{ route('web-datasets.show', [$datasets->id, $text]) }}">
-                                                            <div class="mb-3">
-                                                                <label for="gayaGrafik" class="form-label">Gaya
-                                                                    Grafik</label>
-                                                                <select class="form-select" name="grafik">
-                                                                    <option value="bar"
-                                                                        {{ app('request')->input('grafik') == 'bar' ? 'selected' : '' }}>
-                                                                        Bar</option>
-                                                                    <option value="line"
-                                                                        {{ app('request')->input('grafik') == 'line' ? 'selected' : '' }}>
-                                                                        Line</option>
-                                                                </select>
-                                                            </div>
-                                                            <div class="mb-3">
-                                                                <label for="grupKolomX" class="form-label">Grup Kolom
-                                                                    X</label>
-                                                                <select class="form-select" name="index_x">
-                                                                    @for ($i = 0; $i < count($table); $i++)
-                                                                        <option value="{{ $i }}"
-                                                                            {{ app('request')->input('index_x') == $i ? 'selected' : '' }}>
-                                                                            {{ $table[$i] }}
-                                                                        </option>
-                                                                    @endfor
-                                                                </select>
-                                                            </div>
-                                                            <div class="mb-3">
-                                                                <label for="grupKolomY" class="form-label">Grup Kolom
-                                                                    Y</label>
-                                                                <select class="form-select" name="index_y">
-                                                                    @for ($i = 0; $i < count($table); $i++)
-                                                                        <option value="{{ $i }}"
-                                                                            {{ app('request')->input('index_y') == $i ? 'selected' : '' }}>
-                                                                            {{ $table[$i] }}
-                                                                        </option>
-                                                                    @endfor
-                                                                </select>
-                                                            </div>
-                                                            <div class="d-grid gap-2">
-                                                                <button type="submit"
-                                                                    class="btn btn-primary d-block">Pratinjau <i
-                                                                        class="bi bi-eye"></i></button>
-                                                            </div>
-                                                        </form>
-                                                    </div>
+                                                <div class="mb-3">
+                                                    <label for="grupKolomX"
+                                                        class="form-label small fw-bold text-secondary">Grup Kolom
+                                                        X</label>
+                                                    <select class="form-select" id="grupKolomX" name="index_x">
+                                                        @for ($i = 0; $i < count($table); $i++)
+                                                            <option value="{{ $i }}"
+                                                                {{ request()->filled('index_x') && (string) request('index_x') === (string) $i ? 'selected' : '' }}>
+                                                                {{ $table[$i] }}
+                                                            </option>
+                                                        @endfor
+                                                    </select>
                                                 </div>
-                                            </div>
-                                            <div class="tab-pane fade @if (app('request')->input('peta')) show active @endif"
-                                                id="nav-peta" role="tabpanel" aria-labelledby="nav-peta-tab"
-                                                tabindex="0">
-                                                <div class="row">
-                                                    <div class="col-md-8 mt-3">
-                                                        <div id="map" style="height: 400px;"></div>
-                                                    </div>
-                                                    <div class="col-md-4 mt-3">
-                                                        <h6 class="fw-bold">Sesuaikan Tampilan Peta</h6>
-                                                        <form
-                                                            action="{{ route('web-datasets.show', [$datasets->id, $text]) }}">
-                                                            <div class="mb-3">
-                                                                <label for="gayaPeta" class="form-label">Spasial
-                                                                    Peta</label>
-                                                                <select class="form-select" name="peta" id="gayaPeta"
-                                                                    disabled>
-                                                                    <option value="kode_kabupaten_kota"
-                                                                        {{ app('request')->input('peta') == 'kode_kabupaten_kota' ? 'selected' : '' }}>
-                                                                        kode_kabupaten_kota</option>
-                                                                </select>
-                                                            </div>
-                                                            <input type="hidden" name="peta"
-                                                                value="kode_kabupaten_kota">
-                                                            <div class="mb-3">
-                                                                <label for="grupValue" class="form-label">Value</label>
-                                                                <select class="form-select" name="value_peta">
-                                                                    @for ($i = 0; $i < count($table); $i++)
-                                                                        <option value="{{ $table[$i] }}"
-                                                                            {{ app('request')->input('value_peta') == $table[$i] ? 'selected' : '' }}>
-                                                                            {{ $table[$i] }}
-                                                                        </option>
-                                                                    @endfor
-                                                                </select>
-                                                            </div>
-                                                            <div class="d-grid gap-2">
-                                                                <button type="submit"
-                                                                    class="btn btn-primary d-block">Pratinjau <i
-                                                                        class="bi bi-eye"></i></button>
-                                                            </div>
-                                                        </form>
-                                                    </div>
+                                                <div class="mb-3">
+                                                    <label for="grupKolomY"
+                                                        class="form-label small fw-bold text-secondary">Grup Kolom
+                                                        Y</label>
+                                                    <select class="form-select" id="grupKolomY" name="index_y">
+                                                        @for ($i = 0; $i < count($table); $i++)
+                                                            <option value="{{ $i }}"
+                                                                {{ request()->filled('index_y') && (string) request('index_y') === (string) $i ? 'selected' : '' }}>
+                                                                {{ $table[$i] }}
+                                                            </option>
+                                                        @endfor
+                                                    </select>
                                                 </div>
-                                            </div>
+                                                <button type="submit" class="btn-dsd-download rounded-pill">
+                                                    <i class="bi bi-eye"></i> Pratinjau Grafik
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 4: PETA -->
+                            <div class="tab-pane fade {{ $activeTab === 'peta' ? 'show active' : '' }}" id="nav-peta"
+                                role="tabpanel" aria-labelledby="nav-peta-tab" tabindex="0">
+                                <h2 class="dsd-pane-title">Peta Sebaran Kabupaten/Kota</h2>
+                                <p class="dsd-pane-sub">Arahkan kursor atau klik wilayah Kabupaten/Kota di Provinsi Jambi
+                                    untuk melihat rincian nilainya.</p>
+
+                                <div class="row g-4 align-items-start">
+                                    <div class="col-lg-8">
+                                        <div class="viz-canvas-card p-2">
+                                            <div id="map"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-4">
+                                        <div class="viz-control-card">
+                                            <h3 class="viz-control-title">
+                                                <i class="bi bi-geo-alt-fill"></i>
+                                                Sesuaikan Tampilan Peta
+                                            </h3>
+                                            <form action="{{ route('web-datasets.show', [$datasets->id, $text]) }}"
+                                                method="get">
+                                                <div class="mb-3">
+                                                    <label for="gayaPeta"
+                                                        class="form-label small fw-bold text-secondary">Spasial
+                                                        Peta</label>
+                                                    <select class="form-select" id="gayaPeta" disabled>
+                                                        <option value="kode_kabupaten_kota" selected>kode_kabupaten_kota
+                                                        </option>
+                                                    </select>
+                                                    <input type="hidden" name="peta" value="kode_kabupaten_kota">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="grupValue"
+                                                        class="form-label small fw-bold text-secondary">Kolom Nilai
+                                                        (Value)</label>
+                                                    <select class="form-select" id="grupValue" name="value_peta">
+                                                        @for ($i = 0; $i < count($table); $i++)
+                                                            <option value="{{ $table[$i] }}"
+                                                                {{ request('value_peta') == $table[$i] ? 'selected' : '' }}>
+                                                                {{ $table[$i] }}
+                                                            </option>
+                                                        @endfor
+                                                    </select>
+                                                </div>
+                                                <button type="submit" class="btn-dsd-download rounded-pill">
+                                                    <i class="bi bi-eye"></i> Pratinjau Peta
+                                                </button>
+                                            </form>
                                         </div>
                                     </div>
                                 </div>
@@ -503,229 +1540,243 @@
                 </div>
             </div>
         </section>
-    </main>
-    <style>
-        .popup-card {
-            background-color: white;
-            border-radius: 8px;
+    </main><!-- End #main -->
 
-            width: fit-content;
-            height: fit-content;
-        }
+    <!-- ======= Modal REST API JSON ======= -->
+    @if ($hasApi)
+        <div class="modal fade jdac-modal" id="modalApiJson" tabindex="-1" aria-labelledby="modalApiJsonLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold mb-0" id="modalApiJsonLabel">
+                            <i class="bi bi-code-slash text-warning me-2"></i>Endpoint REST API (JSON)
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        @auth
+                            @php
+                                $currentUser = Auth::user();
+                                if (empty($currentUser->api_token)) {
+                                    $currentUser->api_token = 'opd_' . \Illuminate\Support\Str::random(40);
+                                    $currentUser->save();
+                                }
+                                $endpointWithToken = $datasetApi->endpoint_url . '?token=' . $currentUser->api_token;
+                            @endphp
 
-        .popup-card .line {
-            margin-top: 8px;
-            margin-bottom: 16px;
-            width: 100%;
-            height: 2px;
-            border-radius: 999px;
-            background-image: linear-gradient(to right, rgb(0, 80, 150), rgb(91, 176, 255));
-        }
+                            <div class="alert alert-primary border-0 small d-flex align-items-center gap-2 mb-3"
+                                style="background: #eef4ff; color: #071952; border-radius: 12px;">
+                                <i class="bi bi-person-check-fill text-primary fs-5"></i>
+                                <div>
+                                    Login sebagai <strong>{{ $currentUser->name }}</strong>. Gunakan URL di bawah ini untuk
+                                    melihat data JSON atau mengintegrasikannya ke aplikasi OPD Anda.
+                                </div>
+                            </div>
 
-        .popup-card .text-wrapper {
-            margin-bottom: 16px;
-        }
-    </style>
-    <script>
-        document.getElementById('nav-peta-tab').addEventListener('shown.bs.tab', function() {
-            map.invalidateSize();
-        });
-    </script>
-    <script>
-        var map = L.map('map').setView([-1.603010, 103.583527], 7);
+                            <label for="api-endpoint-copy" class="form-label fw-bold small text-uppercase text-muted">
+                                URL Endpoint REST API (GET)
+                            </label>
+                            <div class="input-group mb-2">
+                                <input type="text" id="api-endpoint-copy" class="form-control bg-light small"
+                                    value="{{ $endpointWithToken }}" readonly>
+                                <button type="button" class="btn text-white fw-semibold px-3" id="copy-api-btn"
+                                    style="background: linear-gradient(135deg, #071952 0%, #1a42a9 100%); border: none;">
+                                    <i class="bi bi-clipboard me-1"></i><span>Salin URL</span>
+                                </button>
+                                <a href="{{ $endpointWithToken }}" target="_blank" rel="noopener noreferrer"
+                                    class="btn btn-success fw-semibold px-3">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>Buka JSON
+                                </a>
+                            </div>
+                            <div class="form-text text-success fw-semibold mb-3 d-none" id="copy-api-success">
+                                <i class="bi bi-check-circle me-1"></i>URL Endpoint berhasil disalin
+                            </div>
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
-
-        var json = @json($maps_data);
-        var dataArray = json.original || [];
-
-        function popUp(feature, layer) {
-            let info = dataArray.find(item => item.nama_kabupaten === feature.properties.KAB_KOTA);
-
-            if (feature.properties && feature.properties.KAB_KOTA) {
-                let popupContent = `
-            <div class="popup-card">
-                <h5 class="text-center">${feature.properties.KAB_KOTA}</h5>
-                <div class="line"></div>
-                <div class="text-wrapper">
-                    <p>
-                    Data yang terdapat di Kota/Kabupaten ini sebagai berikut:
-                    <br>
-                    <b>
-                        <b>
-                            {!! json_encode(app('request')->input('value_peta')) !!} : ${info ? info.value : 'Data tidak tersedia'}
-                        </b>
-                    </b>
-                    </p>
+                            <div class="p-3 bg-light border rounded-3 small text-muted">
+                                <strong class="text-dark">Catatan developer:</strong> URL tanpa parameter token
+                                (<code>{{ $datasetApi->endpoint_url }}</code>)
+                                juga dapat diakses dengan mengirimkan header
+                                <code>Authorization: Bearer {{ $currentUser->api_token }}</code>.
+                            </div>
+                        @else
+                            <div class="text-center py-4 px-2">
+                                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                                    style="width: 64px; height: 64px; background: #eef4ff; color: #1a42a9; font-size: 1.75rem;">
+                                    <i class="bi bi-shield-lock"></i>
+                                </div>
+                                <h5 class="fw-bold mb-2" style="color: #071952;">Akses Khusus Akun Terdaftar</h5>
+                                <p class="text-muted small mx-auto mb-4" style="max-width: 440px;">
+                                    Layanan <strong>REST API JSON</strong> khusus diperuntukkan bagi akun <strong>OPD
+                                        terdaftar</strong> di Jambi Data & Analytic Center.
+                                </p>
+                                <a href="{{ route('login') }}"
+                                    class="btn btn-dsd-download rounded-pill d-inline-flex w-auto px-4">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login Akun OPD untuk Mengakses API
+                                </a>
+                            </div>
+                        @endauth
+                    </div>
                 </div>
-            </div>`;
-                layer.bindPopup(popupContent);
-            }
-        }
-
-        var mapsJson = new L.GeoJSON.AJAX(["{{ asset('assets/geojson/Kab.Jambi.geojson') }}"], {
-            onEachFeature: function(feature, layer) {
-                popUp(feature, layer);
-                layer.addTo(map);
-            }
-        });
-
-        mapsJson.addTo(map);
-    </script>
-    <!-- End #main -->
-    @if (isset($chart))
-        <script src="{{ $chart->cdn() }}"></script>
-        {{ $chart->script() }}
+            </div>
+        </div>
     @endif
 
-    <!-- FeedBack Modal -->
-    <div class="modal fade" id="feedback_modal" tabindex="-1" aria-labelledby="feedback_modalLabel"
+    <!-- ======= Modal Feedback ======= -->
+    <div class="modal fade jdac-modal" id="feedback_modal" tabindex="-1" aria-labelledby="feedback_modalLabel"
         aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="feedback_modalLabel">Feedback Form</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title fw-bold mb-0" id="feedback_modalLabel">
+                        <i class="bi bi-envelope-paper-fill text-warning me-2"></i>Formulir Masukan Dataset
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body p-4">
                     <form action="{{ route('web-datasets.ulasan', $datasets->id) }}" method="post">
                         @csrf
                         <div class="mb-3">
-                            <label for="exampleFormControlInput1" class="form-label fw-bold">Seberapa besar Anda ingin
-                                merekomendasikan Open Data Provinsi Jambi kepada orang lain?</label>
-                            <select class="form-select" name="question1" aria-label="Default select example" required>
-                                <option value="" selected>== Pilih Salah Satu ==</option>
+                            <label for="fb_question1" class="form-label fw-bold small">
+                                Seberapa besar Anda ingin merekomendasikan Open Data Provinsi Jambi kepada orang lain?
+                            </label>
+                            <select class="form-select" id="fb_question1" name="question1" required>
+                                <option value="" selected>-- Pilih Salah Satu --</option>
                                 <option value="Sangat Merekomendasikan">Sangat Merekomendasikan</option>
                                 <option value="Cukup Merekomendasikan">Cukup Merekomendasikan</option>
                                 <option value="Tidak Merekomendasikan">Tidak Merekomendasikan</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label for="exampleFormControlInput1" class="form-label fw-bold">Apakah datasets ini sangat
-                                membantu?</label>
-                            <select class="form-select" name="question2" aria-label="Default select example" required>
-                                <option value="" selected>== Pilih Salah Satu ==</option>
+                            <label for="fb_question2" class="form-label fw-bold small">
+                                Apakah dataset ini sangat membantu?
+                            </label>
+                            <select class="form-select" id="fb_question2" name="question2" required>
+                                <option value="" selected>-- Pilih Salah Satu --</option>
                                 <option value="Sangat Membantu">Sangat Membantu</option>
                                 <option value="Cukup Membantu">Cukup Membantu</option>
                                 <option value="Tidak Membantu">Tidak Membantu</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label for="exampleFormControlInput1" class="form-label fw-bold">Berikan saran dan masukan
-                                Anda untuk
-                                Open Data Provinsi Jambi agar kami dapat memberikan layanan lebih baik lagi</label>
-                            <textarea name="saran" class="form-control" id="exampleFormControlInput1" cols="30" rows="5"></textarea>
+                            <label for="fb_saran" class="form-label fw-bold small">
+                                Berikan saran dan masukan Anda untuk Open Data Provinsi Jambi agar kami dapat memberikan
+                                layanan lebih baik lagi
+                            </label>
+                            <textarea name="saran" class="form-control" id="fb_saran" rows="4"
+                                placeholder="Tuliskan saran atau catatan terkait dataset ini..."></textarea>
                         </div>
-                        <div class="mb-3">
+                        <div class="mb-3 d-flex justify-content-center">
                             {!! htmlFormSnippet() !!}
                         </div>
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-success" type="submit">Kirim</button>
-                        </div>
+                        <button class="btn-dsd-download rounded-pill" type="submit">
+                            <i class="bi bi-send"></i> Kirim Masukan
+                        </button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-    <!-- End FeedBack Modal -->
 
-    <!-- Share Modal -->
-    <div class="modal fade" id="share_modal" tabindex="-1" aria-labelledby="share_modalLabel" aria-hidden="true">
+    <!-- ======= Modal Bagikan & Kutipan ======= -->
+    <div class="modal fade jdac-modal" id="share_modal" tabindex="-1" aria-labelledby="share_modalLabel"
+        aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <!-- Modal Header -->
                 <div class="modal-header">
-                    <h5 class="modal-title" id="share_modalLabel">Bagikan</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title fw-bold mb-0" id="share_modalLabel">
+                        <i class="bi bi-share text-warning me-2"></i>Bagikan Dataset
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <!-- Modal Body -->
-                <div class="modal-body">
-                    <!-- Share Link Section -->
-                    <div class="mb-3">
-                        <label for="share-url" class="form-label"
-                            style="text-align: left;"><strong>Tautan</strong></label>
+                <div class="modal-body p-4">
+                    <div class="mb-4">
+                        <label for="share-url" class="form-label fw-bold small text-uppercase text-muted">Tautan</label>
                         <div class="input-group">
-                            <input type="text" class="form-control" id="share-url" style="font-size: 12px;"
-                                value="" readonly>
-                            <button class="btn" type="button" id="copy-url-btn"
-                                style="font-size: 12px; background-color: rgba(26,29,148,255); color: white; border: none;">Salin</button>
+                            <input type="text" class="form-control form-control-sm bg-light" id="share-url" readonly>
+                            <button class="btn btn-sm fw-semibold text-white px-3" type="button" id="copy-url-btn"
+                                style="background: linear-gradient(135deg, #071952 0%, #1a42a9 100%); border: none;">
+                                <i class="bi bi-clipboard me-1"></i><span>Salin</span>
+                            </button>
                         </div>
-                        <div class="form-text text-success mt-1 d-none" id="copy-success">Tautan berhasil disalin</div>
+                        <div class="form-text text-success fw-semibold mt-1 d-none" id="copy-success">
+                            <i class="bi bi-check-circle me-1"></i>Tautan berhasil disalin
+                        </div>
                     </div>
 
-                    <!-- Citation Section -->
-                    <div class="mb-3">
-                        <div class="mb-2 d-flex align-items-center">
-                            <label for="citation-format" class="form-label me-2"><strong>Kutipan</strong></label>
-                            <select class="form-select" id="citation-format" style="width: 20%; font-size: 11px;">
-                                <option value="apa" style="font-size: 12px;">APA</option>
-                                <option value="mla" style="font-size: 12px;">MLA</option>
-                                <option value="harvard" style="font-size: 12px;">Harvard</option>
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <label for="citation-format" class="form-label fw-bold small text-uppercase text-muted mb-0">
+                                Kutipan Sumber
+                            </label>
+                            <select class="form-select form-select-sm w-auto" id="citation-format">
+                                <option value="apa">APA</option>
+                                <option value="mla">MLA</option>
+                                <option value="harvard">Harvard</option>
                             </select>
                         </div>
-                        <div class="mt-2 p-2 border rounded">
-                            <p id="citation-text" class="mb-0" style="font-size: 14px">
-                                <!-- Initial APA Citation will be populated by JavaScript -->
-                            </p>
+                        <div class="citation-box" id="citation-text"></div>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill w-100 mt-2 fw-semibold" type="button"
+                            id="copy-cite-btn">
+                            <i class="bi bi-quote me-1"></i><span>Salin Kutipan</span>
+                        </button>
+                        <div class="form-text text-success fw-semibold mt-1 d-none" id="copy-success-citation">
+                            <i class="bi bi-check-circle me-1"></i>Kutipan berhasil disalin
                         </div>
-                        <button class="btn mt-2 w-100 ms-0" type="button" id="copy-cite-btn"
-                            style="font-size: 12px; background-color: rgba(26,29,148,255); color: white; border: none;">Salin
-                            Kutipan</button>
-                        <div class="form-text text-success mt-1 d-none" id="copy-success-citation">Kutipan berhasil
-                            disalin</div>
                     </div>
 
-                    <!-- Social Media Share Section -->
-                    <div class="d-flex justify-content-center">
-                        <a href="#" id="facebook-share" target="_blank"
-                            style="text-align: center; text-decoration: none; width: 50px;" class="me-2">
-                            <img src="{{ asset('assets/img/socials/facebook.svg') }}" alt="Facebook"
-                                style="width: 48px; height: 48px;">
-                            <span style="font-size: 8px; color: black;">Facebook</span>
-                        </a>
-                        <a href="#" id="twitter-share" target="_blank"
-                            style="text-align: center; text-decoration: none; width: 50px;" class="me-2">
-                            <img src="{{ asset('assets/img/socials/twitter.svg') }}" alt="Facebook"
-                                style="width: 48px; height: 48px;">
-                            <span style="font-size: 8px; color: black;">Twitter</span>
-                        </a>
-                        <a href="#" id="whatsapp-share" target="_blank"
-                            style="text-align: center; text-decoration: none; width: 50px;" class="me-2">
-                            <img src="{{ asset('assets/img/socials/whatsapp.svg') }}" alt="Facebook"
-                                style="width: 48px; height: 48px;">
-                            <span style="font-size: 8px; color: black;">WhatsApp</span>
-                        </a>
+                    <div>
+                        <div class="text-center small fw-bold text-uppercase text-muted mb-2">Kirim ke Media Sosial</div>
+                        <div class="social-share-row">
+                            <a href="#" id="facebook-share" target="_blank" rel="noopener noreferrer"
+                                class="social-share-item">
+                                <span class="social-icon-circle social-fb"><i class="bi bi-facebook"></i></span>
+                                <span>Facebook</span>
+                            </a>
+                            <a href="#" id="twitter-share" target="_blank" rel="noopener noreferrer"
+                                class="social-share-item">
+                                <span class="social-icon-circle social-x"><i class="bi bi-twitter-x"></i></span>
+                                <span>X / Twitter</span>
+                            </a>
+                            <a href="#" id="whatsapp-share" target="_blank" rel="noopener noreferrer"
+                                class="social-share-item">
+                                <span class="social-icon-circle social-wa"><i class="bi bi-whatsapp"></i></span>
+                                <span>WhatsApp</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    @if (isset($chart))
+        <script src="{{ $chart->cdn() }}"></script>
+        {{ $chart->script() }}
+    @endif
+
     <script>
         $(document).ready(function() {
-            $('#table-5').DataTable({
+            const dt = $('#table-5').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: "{{ route('web-datasets.fetch', ['id' => $datasets->id, 'bearer' => '3bd2f3f9059ff21e2ff85bb7b803728f']) }}",
                     type: 'GET',
                     dataSrc: function(json) {
-                        // Pastikan json.data sesuai dengan data yang diambil dari server
-                        return json.data;
+                        return json.data || [];
                     },
-                    // Tambahkan handler error ini untuk menangkap notifikasi dari controller
-                    error: function(xhr, error, thrown) {
-                        if (xhr.status === 422) {
-                            let errorData = xhr.responseJSON;
-                            // Menampilkan pesan error spesifik dari controller ke operator
-                            alert("Peringatan Gagal Memuat Tabel:\n" + errorData.message);
+                    error: function(xhr) {
+                        if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.message) {
+                            alert("Peringatan Gagal Memuat Tabel:\n" + xhr.responseJSON.message);
                         } else {
                             alert("Terjadi kesalahan sistem saat memuat data tabel.");
                         }
-                        // Menghentikan processing loader DataTables agar tidak loading terus menerus
-                        $('#table-5').DataTable().processing(false);
+                        if (typeof dt.processing === 'function') {
+                            dt.processing(false);
+                        } else {
+                            $('#table-5_processing').hide();
+                        }
                     }
                 },
                 columns: [
@@ -760,8 +1811,8 @@
                             },
                         @else
                             {
-                                data: '{{ $column }}',
-                                name: '{{ $column }}',
+                                data: @json($column),
+                                name: @json($column),
                                 searchable: true
                             },
                         @endif
@@ -773,115 +1824,278 @@
                         return meta.row + 1 + meta.settings._iDisplayStart;
                     }
                 }],
-                "paging": true,
-                "pageLength": 10,
+                paging: true,
+                pageLength: 10,
+                language: {
+                    search: "Cari:",
+                    lengthMenu: "Tampilkan _MENU_ baris",
+                    info: "Menampilkan _START_–_END_ dari _TOTAL_ data",
+                    infoEmpty: "Menampilkan 0 data",
+                    infoFiltered: "(disaring dari _MAX_ total data)",
+                    zeroRecords: "Tidak ada data yang cocok",
+                    emptyTable: "Belum ada data pada tabel ini",
+                    processing: "Memuat data...",
+                    paginate: {
+                        previous: "Sebelumnya",
+                        next: "Berikutnya"
+                    }
+                }
+            });
+
+            // Rapikan ulang lebar kolom tabel saat berpindah kembali ke tab Tabel
+            $('#nav-home-tab').on('shown.bs.tab', function() {
+                dt.columns.adjust();
+            });
+
+            // Picu reflow grafik saat tab Grafik ditampilkan
+            $('#nav-grafik-tab').on('shown.bs.tab', function() {
+                window.dispatchEvent(new Event('resize'));
             });
         });
     </script>
 
     <script>
+        (function() {
+                const rawMapsData = @json($maps_data ?? []);
+                const dataArray = Array.isArray(rawMapsData) ?
+                    rawMapsData :
+                    (rawMapsData && Array.isArray(rawMapsData.original) ? rawMapsData.original : []);
+                const valuePetaLabel = @json(request('value_peta') ?? 'id');
+
+                let mapInitialized = false;
+                let map = null;
+                let mapsJson = null;
+
+                function escapeHtml(value) {
+                    return String(value ?? '')
+                        .replace(/&/g, '&')
+                        .replace(/</g, '<')
+                        .replace(/>/g, '>')
+                        .replace(/"/g, '"')
+                        .replace(/'/g, ''
+                            ');
+                        }
+
+                    function initJambiMap() {
+                        if (typeof L === 'undefined') return;
+
+                        if (mapInitialized && map) {
+                            setTimeout(() => map.invalidateSize(), 120);
+                            return;
+                        }
+
+                        const mapEl = document.getElementById('map');
+                        if (!mapEl) return;
+
+                        mapInitialized = true;
+                        map = L.map('map').setView([-1.603010, 103.583527], 7);
+
+                        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                            maxZoom: 19,
+                            attribution: '© <a href="http://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+                        }).addTo(map);
+
+                        function bindFeaturePopup(feature, layer) {
+                            if (!feature.properties || !feature.properties.KAB_KOTA) return;
+
+                            const kabName = feature.properties.KAB_KOTA;
+                            const info = dataArray.find(item => item.nama_kabupaten === kabName);
+                            const valText = info ? info.value : 'Data tidak tersedia';
+
+                            const popupContent = `
+                        <div class="popup-card">
+                            <h5>${escapeHtml(kabName)}</h5>
+                            <div class="line"></div>
+                            <div class="text-wrapper">
+                                <p>Data pada wilayah ini:</p>
+                                <span class="popup-val-badge">${escapeHtml(valuePetaLabel)}: ${escapeHtml(valText)}</span>
+                            </div>
+                        </div>`;
+                            layer.bindPopup(popupContent);
+                        }
+
+                        mapsJson = new L.GeoJSON.AJAX(["{{ asset('assets/geojson/Kab.Jambi.geojson') }}"], {
+                            style: function() {
+                                return {
+                                    color: '#1a42a9',
+                                    weight: 1.5,
+                                    fillColor: '#3b82f6',
+                                    fillOpacity: 0.22
+                                };
+                            },
+                            onEachFeature: function(feature, layer) {
+                                layer.on({
+                                    mouseover: function(e) {
+                                        e.target.setStyle({
+                                            weight: 2.5,
+                                            color: '#071952',
+                                            fillColor: '#f59e0b',
+                                            fillOpacity: 0.35
+                                        });
+                                    },
+                                    mouseout: function(e) {
+                                        if (mapsJson) mapsJson.resetStyle(e.target);
+                                    }
+                                });
+                                bindFeaturePopup(feature, layer);
+                            }
+                        });
+
+                        mapsJson.addTo(map);
+                        setTimeout(() => map.invalidateSize(), 160);
+                    }
+
+                    const petaTabBtn = document.getElementById('nav-peta-tab');
+                    if (petaTabBtn) {
+                        petaTabBtn.addEventListener('shown.bs.tab', initJambiMap);
+                    }
+
+                    @if ($activeTab === 'peta')
+                        document.addEventListener('DOMContentLoaded', initJambiMap);
+                    @endif
+                })();
+    </script>
+
+    <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Populate the share URL with the current page's URL
-            const shareUrlInput = document.getElementById('share-url');
-            shareUrlInput.value = window.location.href;
+            const currentUrl = window.location.href;
+            const datasetTitle = @json($datasets->judul ?? 'Dataset Provinsi Jambi');
+            const updatedAtRaw = @json((string) ($datasets->updated_at ?? ''));
 
-            // Copy URL to clipboard
-            document.getElementById('copy-url-btn').addEventListener('click', function() {
-                const copyText = document.getElementById('share-url');
-                navigator.clipboard.writeText(copyText.value);
-                document.getElementById('copy-success').classList.remove('d-none');
-                setTimeout(() => {
-                    document.getElementById('copy-success').classList.add('d-none');
-                }, 2000);
-            });
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const citationText = document.getElementById('citation-text');
-            const citationFormat = document.getElementById('citation-format');
-            const currentDate = new Date().toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
-            const currentDate2 = new Date().toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
-            // Pass the updated_at date from the dataset to JavaScript
-            const updatedAt = "{{ $datasets->updated_at }}"; // Assuming you are using Laravel
-            const updatedAtDate = new Date(updatedAt); // Convert the date string to a Date object
-
-            // Format the updated_at date to "DD Month YYYY"
-            const options = {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            };
-            const options2 = {
-                year: 'numeric'
-            };
-            const formattedDate = updatedAtDate.toLocaleDateString('id-ID', options); // Format the date
-            const formattedDate2 = updatedAtDate.toLocaleDateString('id-ID', options2); // Format the date
-
-            const title = "{{ $datasets->judul }}";
-            const url = window.location.href;
-
-            // Function to update citation based on selected format
-            function updateCitation(format) {
-                let citation = '';
-
-                switch (format) {
-                    case 'apa':
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate}). <i>${title}</i>. Diakses Pada ${currentDate}, dari ${url}`;
-                        break;
-                    case 'mla':
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate}) .<i>${title}</i>. ${currentDate2}: ${url}.`;
-                        break;
-                    case 'harvard':
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate2}). <i>${title}</i> [Online]. Tersedia di: ${url}.`;
-                        break;
-                    default:
-                        citation =
-                            `Jambi Data Analytic Center. (${formattedDate}). <i>${title}</i>. Retrieved from ${url}`;
+            function copyTextSafely(text, onDone) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+                } else {
+                    fallbackCopy(text, onDone);
                 }
-
-                citationText.innerHTML = citation;
             }
 
-            // Initial citation update to APA format on page load
-            updateCitation('apa');
+            function fallbackCopy(text, onDone) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    onDone();
+                } catch (err) {}
+                document.body.removeChild(ta);
+            }
 
-            // Event listener to update citation when format is changed
-            citationFormat.addEventListener('change', function() {
-                updateCitation(this.value);
-            });
+            function flashCopied(btnId, noticeId, tempLabel, defaultLabel) {
+                const btn = document.getElementById(btnId);
+                const notice = document.getElementById(noticeId);
+                const span = btn ? btn.querySelector('span') : null;
+                if (span) span.textContent = tempLabel;
+                if (notice) notice.classList.remove('d-none');
 
-            // Copy citation text to clipboard
-            document.getElementById('copy-cite-btn').addEventListener('click', function() {
-                navigator.clipboard.writeText(citationText.innerText);
-                const copySuccessCitation = document.getElementById('copy-success-citation');
-                copySuccessCitation.classList.remove('d-none');
                 setTimeout(() => {
-                    copySuccessCitation.classList.add('d-none');
+                    if (span) span.textContent = defaultLabel;
+                    if (notice) notice.classList.add('d-none');
                 }, 2000);
-            });
-        });
+            }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const currentUrl = window.location.href; // Get the current page URL
+            // Share URL & Social Links
+            const shareUrlInput = document.getElementById('share-url');
+            if (shareUrlInput) shareUrlInput.value = currentUrl;
 
-            // Set the share links
-            document.getElementById('facebook-share').href =
-                `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`;
-            document.getElementById('twitter-share').href =
-                `https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}`;
-            document.getElementById('whatsapp-share').href =
-                `https://api.whatsapp.com/send?text=${encodeURIComponent(currentUrl)}`;
+            const fbEl = document.getElementById('facebook-share');
+            const twEl = document.getElementById('twitter-share');
+            const waEl = document.getElementById('whatsapp-share');
+
+            if (fbEl) fbEl.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`;
+            if (twEl) twEl.href =
+                `https://twitter.com/intent/tweet?text=${encodeURIComponent(datasetTitle)}&url=${encodeURIComponent(currentUrl)}`;
+            if (waEl) waEl.href =
+                `https://api.whatsapp.com/send?text=${encodeURIComponent(datasetTitle + ' - ' + currentUrl)}`;
+
+            const copyUrlBtn = document.getElementById('copy-url-btn');
+            if (copyUrlBtn && shareUrlInput) {
+                copyUrlBtn.addEventListener('click', () => {
+                    copyTextSafely(shareUrlInput.value, () => {
+                        flashCopied('copy-url-btn', 'copy-success', 'Tersalin!', 'Salin');
+                    });
+                });
+            }
+
+            // API Endpoint Copy Button (jika modal API tersedia)
+            const copyApiBtn = document.getElementById('copy-api-btn');
+            const apiInput = document.getElementById('api-endpoint-copy');
+            if (copyApiBtn && apiInput) {
+                copyApiBtn.addEventListener('click', () => {
+                    copyTextSafely(apiInput.value, () => {
+                        flashCopied('copy-api-btn', 'copy-api-success', 'Tersalin!', 'Salin URL');
+                    });
+                });
+            }
+
+            // Generator Kutipan Otomatis (aman via DOM node)
+            const citationText = document.getElementById('citation-text');
+            const citationFormat = document.getElementById('citation-format');
+
+            function renderCitation(format) {
+                if (!citationText) return;
+                const parsed = updatedAtRaw ? new Date(updatedAtRaw) : null;
+                const validDate = parsed && !isNaN(parsed.getTime()) ? parsed : new Date();
+
+                const longDate = validDate.toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                const yearOnly = validDate.toLocaleDateString('id-ID', {
+                    year: 'numeric'
+                });
+                const accessLong = new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                const accessShort = new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
+                citationText.textContent = '';
+                const italicTitle = document.createElement('i');
+                italicTitle.textContent = datasetTitle;
+
+                if (format === 'mla') {
+                    citationText.append(`Jambi Data Analytic Center. (${longDate}). `);
+                    citationText.append(italicTitle);
+                    citationText.append(`. ${accessShort}: ${currentUrl}.`);
+                } else if (format === 'harvard') {
+                    citationText.append(`Jambi Data Analytic Center. (${yearOnly}). `);
+                    citationText.append(italicTitle);
+                    citationText.append(` [Online]. Tersedia di: ${currentUrl}.`);
+                } else {
+                    citationText.append(`Jambi Data Analytic Center. (${longDate}). `);
+                    citationText.append(italicTitle);
+                    citationText.append(`. Diakses pada ${accessLong}, dari ${currentUrl}`);
+                }
+            }
+
+            renderCitation('apa');
+
+            if (citationFormat) {
+                citationFormat.addEventListener('change', function() {
+                    renderCitation(this.value);
+                });
+            }
+
+            const copyCiteBtn = document.getElementById('copy-cite-btn');
+            if (copyCiteBtn && citationText) {
+                copyCiteBtn.addEventListener('click', () => {
+                    copyTextSafely(citationText.innerText, () => {
+                        flashCopied('copy-cite-btn', 'copy-success-citation', 'Tersalin!',
+                            'Salin Kutipan');
+                    });
+                });
+            }
         });
     </script>
 @endsection
